@@ -189,9 +189,6 @@ if (tocLinks.length && "IntersectionObserver" in window) {
   });
 }
 
-// CV: imprimir / guardar como PDF
-document.querySelector("[data-print]")?.addEventListener("click", () => print());
-
 // Foco de luz que sigue al cursor en las tarjetas
 if (matchMedia("(pointer: fine)").matches)
   for (const el of document.querySelectorAll(".project, .xp, .facts, .metric, .media-panel")) {
