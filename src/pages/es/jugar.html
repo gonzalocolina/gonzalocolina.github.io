@@ -57,8 +57,8 @@
           <div>
             <label class="field" for="level">Nivel</label>
             <select id="level" name="level">
-              <option value="1">1 · Iniciación (60 nodos)</option>
-              <option value="2">2 · Rápido (2000 nodos)</option>
+              <option value="1">1 · Iniciación (0,0002 s por jugada)</option>
+              <option value="2">2 · Rápido (0,002 s por jugada)</option>
               <option value="3" selected>3 · Normal (0,5 s por jugada)</option>
               <option value="4">4 · Máximo (2 s por jugada)</option>
             </select>
@@ -109,7 +109,7 @@
     <p>Para saber cuánta fuerza le quita eso, enfrenté el motor de escritorio contra sí mismo con una desventaja parecida: uno con 100 ms por jugada y el otro con 64 ms. En 1600 partidas, el que tenía menos tiempo perdió unos 40 Elo.</p>
     <h3>Cómo de fuerte es</h3>
     <p>Los ~3100 Elo salen de partidas del motor de escritorio, con 100 ms por jugada, contra Stockfish 18 limitado a distintos niveles. Es su posición en esa escala, no un rating oficial. Aquí, los niveles 3 y 4 le dan 0,5 s y 2 s por jugada, bastante más tiempo que en esa medición.</p>
-    <p>Los niveles 1 y 2 no limitan el tiempo, sino cuántas posiciones puede analizar por jugada: 60 y 2000. Por eso juegan igual en un móvil que en un ordenador rápido. No los he medido contra ningún rival, así que no les pongo un Elo.</p>
+    <p>Los niveles 1 y 2 no limitan el tiempo, sino cuántas posiciones puede analizar por jugada: 60 y 2000, que en un ordenador normal equivalen a unos 0,0002 s y 0,002 s. Por eso juegan igual en un móvil que en un ordenador rápido. No los he medido contra ningún rival, así que no les pongo un Elo.</p>
     <h3>Código abierto</h3>
     <p>Optiline es software libre con licencia GPL-3.0 y su <a href="https://github.com/gonzalocolina/Optiline">código está en GitHub</a>. El script que genera esta versión para navegador está en el repositorio de esta web, y las mediciones completas, en el <a href="@optiline#navegador">caso de estudio</a>.</p>
   </section>

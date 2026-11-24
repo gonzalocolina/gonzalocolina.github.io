@@ -57,8 +57,8 @@
           <div>
             <label class="field" for="level">Level</label>
             <select id="level" name="level">
-              <option value="1">1 · Beginner (60 nodes)</option>
-              <option value="2">2 · Quick (2,000 nodes)</option>
+              <option value="1">1 · Beginner (0.0002 s per move)</option>
+              <option value="2">2 · Quick (0.002 s per move)</option>
               <option value="3" selected>3 · Normal (0.5 s per move)</option>
               <option value="4">4 · Maximum (2 s per move)</option>
             </select>
@@ -109,7 +109,7 @@
     <p>To find out how much strength that costs, I played the desktop engine against itself with a similar handicap: one side with 100 ms per move, the other with 64 ms. Over 1,600 games, the side with less time lost about 40 Elo.</p>
     <h3>How strong it is</h3>
     <p>The ~3100 Elo comes from games of the desktop engine, at 100 ms per move, against Stockfish 18 capped at different levels. It is a position on that scale, not an official rating. Here, levels 3 and 4 give it 0.5 s and 2 s per move, quite a lot more time than in that measurement.</p>
-    <p>Levels 1 and 2 do not limit time but how many positions it may search per move: 60 and 2,000. That is why they play the same on a phone as on a fast computer. I have not measured them against any opponent, so I do not give them an Elo.</p>
+    <p>Levels 1 and 2 do not limit time but how many positions it may search per move: 60 and 2,000, which on an ordinary computer comes to about 0.0002 s and 0.002 s. That is why they play the same on a phone as on a fast computer. I have not measured them against any opponent, so I do not give them an Elo.</p>
     <h3>Open source</h3>
     <p>Optiline is free software under the GPL-3.0 licence and its <a href="https://github.com/gonzalocolina/Optiline">code is on GitHub</a>. The script that builds this browser version lives in this site’s repository, and the full measurements are in the <a href="@optiline#browser">case study</a>.</p>
   </section>
