@@ -75,6 +75,8 @@
   --radius-s: 12px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* el primer 42,5 % de --ease-out (hasta el 95 % del recorrido), reescalado: para acortar un desenfoque sin cambiarlo */
+  --ease-out-head: cubic-bezier(0.238, 0.665, 0.456, 0.91);
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -852,8 +854,7 @@ mark.todo {
   z-index: -1;
   width: 100%;
   height: 100%;
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 100%);
+  /* el desvanecido hacia los bordes lo dibuja home.js (antes era un mask-image, recompuesto en cada fotograma) */
   opacity: 0;
   animation: fade-in 2s 0.3s var(--ease) forwards;
 }
@@ -969,7 +970,11 @@ mark.todo {
   opacity: 0;
   transform: translateY(0.45em) rotate(5deg);
   filter: blur(10px);
-  animation: ch-in 1s var(--ease-out) forwards;
+  /* el desenfoque va aparte y más corto: sigue el mismo tramo de la curva hasta que solo queda medio píxel y ahí
+     acaba, en vez de tener a la GPU desenfocando cada letra durante el segundo entero (ver ch-sharp) */
+  animation:
+    ch-in 1s var(--ease-out) forwards,
+    ch-sharp 0.425s var(--ease-out-head) forwards;
   animation-delay: calc(var(--i) * 45ms + 100ms);
 }
 @media (max-width: 48rem) {
@@ -1048,19 +1053,21 @@ mark.todo {
 }
 
 /* tarjeta de resumen con aspecto de terminal */
+/* Sin backdrop-filter: la red de la portada se anima justo detrás, así que el desenfoque había que recalcularlo en
+   cada fotograma (y también durante la intro, que la tapa). Con el fondo al 90 % la red apenas se intuye, como antes. */
 .term {
   position: relative;
   border-radius: calc(var(--radius) + 2px);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--line-strong);
   box-shadow:
     var(--shadow-lg),
     0 0 80px -30px color-mix(in srgb, var(--accent) 50%, transparent);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.4s var(--ease-out);
-  animation: rise-card 1.2s 0.5s var(--ease-out) both;
+  animation:
+    rise-card 1.2s 0.5s var(--ease-out) both,
+    card-sharp 0.51s 0.5s var(--ease-out-head) both;
 }
 .term::before {
   content: "";
@@ -2571,6 +2578,11 @@ html.intro-on:not(.intro-built)::before {
   font: 400 0.78rem/1.6 var(--mono);
   letter-spacing: 0.04em;
 }
+/* en la pausa, un fondo opaco al 99,5 % (no se nota): si fuese opaco del todo, el navegador no rasterizaría la portada
+   que tapa y lo haría todo de golpe en el primer fotograma de la salida */
+.intro.is-idle {
+  background-color: rgb(12 10 9 / 0.995);
+}
 .intro.is-leaving {
   background: transparent;
 }
@@ -2604,10 +2616,14 @@ html.intro-on:not(.intro-built)::before {
 .intro__nodes circle.is-on {
   stroke: #ff7a2f;
 }
+/* la placa bajo el nombre: el desenfoque va horneado en sus degradados (intro.js, blurredRect) */
 .intro__plate {
-  fill: #0c0a09;
-  opacity: 0.82;
-  filter: blur(18px);
+  position: absolute;
+  pointer-events: none;
+}
+/* el nombre y la caja de detección: su propia capa, solo de la altura de su franja (intro.js la coloca) */
+.intro__focus {
+  will-change: transform;
 }
 .intro__name {
   fill: none;
@@ -2872,12 +2888,18 @@ html.intro-on:not(.intro-built)::before {
     opacity: 0;
     translate: 0 40px;
     scale: 0.96;
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     translate: 0 0;
     scale: 1;
+  }
+}
+@keyframes card-sharp {
+  from {
+    filter: blur(6px);
+  }
+  to {
     filter: none;
   }
 }
@@ -2895,6 +2917,10 @@ html.intro-on:not(.intro-built)::before {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes ch-sharp {
+  to {
     filter: none;
   }
 }

@@ -7,9 +7,26 @@ const fine = matchMedia("(pointer: fine)").matches;
 const root = document.documentElement;
 const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 
+// Con intro, lo que no se ve hasta que la intro se va se prepara durante su pausa (intro:idle), cuando ya no dibuja
+// nada: así no compite con sus primeros fotogramas. Crear el contexto del lienzo, por ejemplo, bloquea la página
+// mientras el navegador prepara la GPU. Sin intro (o si falla y el <head> la quita), se hace en el momento.
+const ready = (fn) => {
+  if (!root.classList.contains("intro-on")) return fn();
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    mo.disconnect();
+    fn();
+  };
+  const mo = new MutationObserver(() => root.classList.contains("intro-on") || go());
+  mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("intro:idle", go, { once: true });
+};
+
 // ---------------------------------------------------------------- titular letra a letra
 const title = document.querySelector(".hero__title");
-if (title && !reduced) {
+if (title && !reduced) ready(() => {
   title.setAttribute("aria-label", title.textContent.replace(/\s+/g, " ").trim());
   let i = 0;
   for (const line of title.querySelectorAll(".line")) {
@@ -25,7 +42,7 @@ if (title && !reduced) {
     }
   }
   title.classList.add("is-split");
-}
+});
 
 // ---------------------------------------------------------------- texto que se escribe solo
 const typer = document.querySelector(".typer");
@@ -44,8 +61,10 @@ if (typer && !reduced) {
     typer.textContent = shown;
     typer.style.minHeight = `${h}px`;
   };
-  reserve();
-  document.fonts?.ready.then(reserve);
+  ready(() => {
+    reserve();
+    document.fonts?.ready.then(reserve);
+  });
   // solo si cambia el ancho: en el móvil, la barra del navegador dispara resize al desplazarse
   // y medir las frases fuerza varias maquetaciones seguidas en mitad del scroll
   let reservedFor = innerWidth;
@@ -125,7 +144,7 @@ if (fine && !reduced) {
 const canvas = document.querySelector(".hero__canvas");
 const hero = canvas?.parentElement;
 if (canvas && canvas.getContext) {
-  const ctx = canvas.getContext("2d");
+  let ctx = null;
   const mouse = { x: -1e4, y: -1e4 };
   let W = 0;
   let H = 0;
@@ -145,6 +164,7 @@ if (canvas && canvas.getContext) {
   // devuelve false si el tamaño no cambia (en el móvil, la barra del navegador que aparece y desaparece
   // dispara resize sin cambiar la portada, que mide 100svh): así la red no se reinicia ni se recrea el lienzo
   const resize = () => {
+    if (!ctx) return false;
     const r = hero.getBoundingClientRect();
     const d = Math.min(devicePixelRatio || 1, 2);
     if (r.width === W && r.height === H && d === dpr) return false;
@@ -190,6 +210,15 @@ if (canvas && canvas.getContext) {
   };
 
   const LINK = 140;
+  // La red se desvanece hacia los bordes con la misma elipse que antes hacía un mask-image en el CSS
+  // (radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 100%)), pero aplicada al dibujar cada nodo
+  // y cada línea: la máscara obligaba a la GPU a recomponer todo el lienzo con ella en cada fotograma.
+  const fade = (x, y) => {
+    const dx = (x - W * 0.6) / (W * 0.8);
+    const dy = (y - H * 0.45) / (H * 0.75);
+    const d = Math.sqrt(dx * dx + dy * dy);
+    return d <= 0.3 ? 1 : d >= 1 ? 0 : (1 - d) / 0.7;
+  };
   const draw = (t = 0) => {
     ctx.clearRect(0, 0, W, H);
     moveGlow();
@@ -223,7 +252,9 @@ if (canvas && canvas.getContext) {
         const dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
         if (d2 > LINK * LINK) continue;
-        const k = 1 - Math.sqrt(d2) / LINK;
+        const m = fade((a.x + b.x) / 2, (a.y + b.y) / 2);
+        if (m === 0) continue;
+        const k = (1 - Math.sqrt(d2) / LINK) * m;
         const mx = (a.x + b.x) / 2 - mouse.x;
         const my = (a.y + b.y) / 2 - mouse.y;
         const near = mx * mx + my * my < 180 * 180;
@@ -237,11 +268,13 @@ if (canvas && canvas.getContext) {
       }
     }
     for (const n of nodes) {
+      const m = fade(n.x, n.y);
+      if (m === 0) continue;
       const dx = n.x - mouse.x;
       const dy = n.y - mouse.y;
       const near = dx * dx + dy * dy < 180 * 180;
       const pulse = 0.6 + 0.4 * Math.sin(t / 900 + n.p);
-      ctx.globalAlpha = near ? 1 : 0.35 + 0.45 * pulse;
+      ctx.globalAlpha = (near ? 1 : 0.35 + 0.45 * pulse) * m;
       const f = near ? colors.b : colors.dot;
       if (f !== fill) ctx.fillStyle = fill = f;
       ctx.beginPath();
@@ -254,22 +287,26 @@ if (canvas && canvas.getContext) {
 
   const start = () => {
     cancelAnimationFrame(raf);
-    if (introOn()) return;
+    if (!ctx || introOn()) return;
     raf = requestAnimationFrame(draw);
   };
 
-  readColors();
-  resize();
-  start();
-  if (introOn()) {
-    // la intro (o el <head>, si algo falla) quita la clase justo cuando la portada empieza a verse
-    const mo = new MutationObserver(() => {
-      if (introOn()) return;
-      mo.disconnect();
-      start();
-    });
-    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
-  }
+  ready(() => {
+    ctx = canvas.getContext("2d");
+    readColors();
+    resize();
+    // con intro, el primer fotograma se pinta ya (tapado) y la animación espera a que la intro se vaya
+    if (introOn()) {
+      draw();
+      // la intro (o el <head>, si algo falla) quita la clase justo cuando la portada empieza a verse
+      const mo = new MutationObserver(() => {
+        if (introOn()) return;
+        mo.disconnect();
+        start();
+      });
+      mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+    } else start();
+  });
 
   let rt;
   addEventListener("resize", () => {
@@ -301,6 +338,7 @@ if (canvas && canvas.getContext) {
   });
   // el tema cambia los colores
   new MutationObserver(() => {
+    if (!ctx) return;
     readColors();
     if (reduced) draw();
   }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });

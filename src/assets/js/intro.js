@@ -73,25 +73,37 @@ const el = (tag, attrs = {}, parent) => {
   parent?.append(n);
   return n;
 };
-const draw = (path, delay, duration, easing = "ease-in-out") => {
-  const len = path.getTotalLength();
-  path.style.strokeDasharray = `${len} ${len}`;
-  path.style.strokeDashoffset = len;
-  return path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { ...at(delay, duration), easing, fill: "forwards" });
-};
 
 if (T && root.classList.contains("intro-on")) {
   clearTimeout(window.__introFailsafe);
   run();
 }
 
+// Coste en el móvil (medido con la CPU a 1/4 y la GPU por software; ver el commit):
+// - Las animaciones se crean en pausa y arrancan todas juntas en el segundo fotograma, cuando ya se ha pintado la
+//   escena y han terminado los scripts de la página. Antes empezaban al crearse y el primer tercio de la red se
+//   perdía mientras el resto de la página se evaluaba.
+// - El nombre y la caja de detección van en su propio SVG, en su propia capa y del tamaño de su franja: trazar el
+//   nombre solo vuelve a rasterizar esa franja, no la red (con sus sombras) ni el fondo.
+// - La placa oscura bajo el nombre ya no usa filter: blur(): lleva el desenfoque horneado en dos degradados.
+// - La barra de progreso es una animación de compositor; el número se reescribe como mucho cada 40 ms.
 function run() {
   const W = innerWidth;
   const H = innerHeight;
   const small = W < 640;
   const timers = [];
   const anims = [];
-  const later = (fn, ms) => timers.push(setTimeout(fn, ms * K));
+  const strokes = []; // [path, delay, duration, easing]: se miden todos juntos, sin maquetar entre medias
+  let started = false;
+  const queue = [];
+  const later = (fn, ms) => (started ? timers.push(setTimeout(fn, ms * K)) : queue.push([fn, ms]));
+  const anim = (node, frames, opts) => {
+    const a = node.animate(frames, opts);
+    a.pause();
+    anims.push(a);
+    return a;
+  };
+  const draw = (path, delay, duration, easing = "ease-in-out") => strokes.push([path, delay, duration, easing]);
   const page = [...document.querySelectorAll("body > :not(script)")];
   page.forEach((n) => (n.inert = true));
   scrollTo(0, 0);
@@ -107,13 +119,10 @@ function run() {
     <div class="intro__progress"><i></i><span>000</span></div>
     <p class="intro__sub"></p>`;
   const svg = el("svg", { class: "intro__svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H });
-  intro.prepend(svg);
   const skip = document.createElement("button");
   skip.type = "button";
   skip.className = "intro__skip";
   skip.innerHTML = `${T.skip} <span aria-hidden="true">↗</span>`;
-  document.body.append(intro, skip);
-  root.classList.add("intro-built");
 
   // ------------------------------------------------------------ red neuronal
   const net = el("g", { class: "intro__net" }, svg);
@@ -129,10 +138,7 @@ function run() {
   layers.forEach((layer, li) => {
     if (li === layers.length - 1) return;
     for (const a of layer)
-      for (const b of layers[li + 1]) {
-        const p = el("path", { d: `M${a.x} ${a.y}L${b.x} ${b.y}` }, edges);
-        anims.push(draw(p, 80 + li * 170 + Math.random() * 120, 520));
-      }
+      for (const b of layers[li + 1]) draw(el("path", { d: `M${a.x} ${a.y}L${b.x} ${b.y}` }, edges), 80 + li * 170 + Math.random() * 120, 520);
   });
   // la señal: un camino por capas que se ilumina en naranja
   const route = layers.map((layer, li) => layer[Math.min(layer.length - 1, Math.floor(layer.length / 2) - (li % 2))]);
@@ -140,25 +146,20 @@ function run() {
   route.forEach((a, i) => {
     if (i === route.length - 1) return;
     const b = route[i + 1];
-    anims.push(draw(el("path", { d: `M${a.x} ${a.y}L${b.x} ${b.y}` }, signal), 900 + i * 180, 220, "linear"));
+    draw(el("path", { d: `M${a.x} ${a.y}L${b.x} ${b.y}` }, signal), 900 + i * 180, 220, "linear");
   });
   const nodes = el("g", { class: "intro__nodes" }, net);
   layers.forEach((layer, li) =>
     layer.forEach((n) => {
       const on = route[li] === n;
       const c = el("circle", { cx: n.x, cy: n.y, r: on ? 5 : 3.5, class: on ? "is-on" : "" }, nodes);
-      anims.push(
-        c.animate([{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], {
-          ...at(60 + li * 170, 420),
-          easing: "cubic-bezier(.2,1.4,.4,1)",
-          fill: "both",
-        }),
-      );
       c.style.transformOrigin = `${n.x}px ${n.y}px`;
-      if (on)
-        anims.push(
-          c.animate([{ fill: "#1d1a17" }, { fill: ACCENT }], { ...at(900 + li * 180, 160), fill: "forwards" }),
-        );
+      anim(c, [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], {
+        ...at(60 + li * 170, 420),
+        easing: "cubic-bezier(.2,1.4,.4,1)",
+        fill: "both",
+      });
+      if (on) anim(c, [{ fill: "#1d1a17" }, { fill: ACCENT }], { ...at(900 + li * 180, 160), fill: "forwards" });
     }),
   );
 
@@ -169,43 +170,54 @@ function run() {
   const nameH = 60 * scale;
   const nx = (W - nameW) / 2;
   const ny = H * 0.47 - nameH / 2;
-  // placa oscura para que la red no compita con el nombre
-  el("rect", { x: nx - 40 * scale, y: ny - 24 * scale, width: nameW + 80 * scale, height: nameH + 48 * scale, class: "intro__plate" }, svg);
-  const name = el("g", { class: "intro__name", transform: `translate(${nx} ${ny}) scale(${scale})`, "stroke-width": (small ? 2 : 2.6) / scale }, svg);
+  const pad = 14 * Math.max(scale, 1);
+  const bx = nx - pad;
+  const by = ny - pad;
+  const bw = nameW + pad * 2;
+  const bh = nameH + pad * 2;
+  const tagH = small ? 20 : 24;
+  // la franja del nombre y la detección, con margen para la etiqueta de arriba y el brillo de la línea de escaneo
+  const bandTop = Math.floor(by - tagH - 24);
+  const bandH = Math.ceil(bh + tagH + 48);
+  const focus = el("svg", {
+    class: "intro__svg intro__focus",
+    viewBox: `0 ${bandTop} ${W} ${bandH}`,
+    width: W,
+    height: bandH,
+    style: `top:${bandTop}px;height:${bandH}px`,
+  });
+  // placa oscura para que la red no compita con el nombre (un rectángulo con desenfoque gaussiano de 18 px, horneado)
+  const plate = document.createElement("div");
+  plate.className = "intro__plate";
+  blurredRect(plate, nx - 40 * scale, ny - 24 * scale, nameW + 80 * scale, nameH + 48 * scale, 18, "12 10 9", 0.82);
+  const name = el("g", { class: "intro__name", transform: `translate(${nx} ${ny}) scale(${scale})`, "stroke-width": (small ? 2 : 2.6) / scale }, focus);
   let x = 0;
-  const strokes = [...NAME].filter((c) => c !== " ").length;
+  const letters = [...NAME].filter((c) => c !== " ").length;
   let k = 0;
   for (const ch of NAME) {
     const [adv, d] = GLYPHS[ch];
     if (d) {
-      const p = el("path", { d, transform: `translate(${x} 0)` }, name);
-      anims.push(draw(p, 950 + (k * 1500) / strokes, 520));
+      draw(el("path", { d, transform: `translate(${x} 0)` }, name), 950 + (k * 1500) / letters, 520);
       k++;
     }
     x += adv + SPACING;
   }
 
   // ------------------------------------------------------------ detección
-  const pad = 14 * Math.max(scale, 1);
-  const bx = nx - pad;
-  const by = ny - pad;
-  const bw = nameW + pad * 2;
-  const bh = nameH + pad * 2;
-  const det = el("g", { class: "intro__det" }, svg);
+  const det = el("g", { class: "intro__det" }, focus);
   const scan = el("line", { x1: bx, y1: by - 10, x2: bx, y2: by + bh + 10, class: "intro__scan" }, det);
-  anims.push(
-    scan.animate(
-      [
-        { transform: "translateX(0)", opacity: 0 },
-        { opacity: 1, offset: 0.1 },
-        { opacity: 1, offset: 0.9 },
-        { transform: `translateX(${bw}px)`, opacity: 0 },
-      ],
-      { ...at(2350, 650), easing: "cubic-bezier(.6,0,.4,1)", fill: "both" },
-    ),
+  anim(
+    scan,
+    [
+      { transform: "translateX(0)", opacity: 0 },
+      { opacity: 1, offset: 0.1 },
+      { opacity: 1, offset: 0.9 },
+      { transform: `translateX(${bw}px)`, opacity: 0 },
+    ],
+    { ...at(2350, 650), easing: "cubic-bezier(.6,0,.4,1)", fill: "both" },
   );
   const box = el("rect", { x: bx, y: by, width: bw, height: bh, class: "intro__box" }, det);
-  anims.push(draw(box, 2900, 420, "cubic-bezier(.7,0,.3,1)"));
+  draw(box, 2900, 420, "cubic-bezier(.7,0,.3,1)");
   const tick = 16;
   const corners = el("g", { class: "intro__ticks" }, det);
   for (const [cx, cy, sx, sy] of [
@@ -215,28 +227,29 @@ function run() {
     [bx + bw, by + bh, -1, -1],
   ])
     el("path", { d: `M${cx} ${cy + sy * tick}V${cy}H${cx + sx * tick}` }, corners);
-  anims.push(
-    corners.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "scale(1)" }], {
-      ...at(3150, 260),
-      fill: "both",
-    }),
-  );
   corners.style.transformOrigin = `${bx + bw / 2}px ${by + bh / 2}px`;
-  const tagH = small ? 20 : 24;
+  anim(corners, [{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "scale(1)" }], { ...at(3150, 260), fill: "both" });
   const tagG = el("g", { class: "intro__tag" }, det);
+  const tagRect = el("rect", { x: bx - 1, y: by - tagH, height: tagH }, tagG);
   const tagText = el("text", { x: bx + 8, y: by - tagH / 2 + 1, "dominant-baseline": "middle" }, tagG);
   tagText.textContent = T.tag;
-  const tagRect = el("rect", { x: bx - 1, y: by - tagH, width: tagText.getComputedTextLength() + 16, height: tagH });
-  tagG.insertBefore(tagRect, tagText);
   tagRect.style.transformOrigin = `${bx}px ${by}px`;
-  anims.push(
-    tagRect.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
-      ...at(3250, 360),
-      easing: "cubic-bezier(.7,0,.3,1)",
-      fill: "both",
-    }),
-    tagText.animate([{ opacity: 0 }, { opacity: 1 }], { ...at(3500, 200), fill: "both" }),
-  );
+  anim(tagRect, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { ...at(3250, 360), easing: "cubic-bezier(.7,0,.3,1)", fill: "both" });
+  anim(tagText, [{ opacity: 0 }, { opacity: 1 }], { ...at(3500, 200), fill: "both" });
+
+  // todo al documento de una vez; después se mide (una sola maquetación) y se crean los trazos
+  intro.prepend(svg, plate, focus);
+  document.body.append(intro, skip);
+  root.classList.add("intro-built");
+  tagRect.setAttribute("width", tagText.getComputedTextLength() + 16);
+  const lengths = strokes.map(([p]) => p.getTotalLength());
+  strokes.forEach(([p, delay, duration, easing], i) => {
+    const len = lengths[i];
+    p.style.strokeDasharray = `${len} ${len}`;
+    p.style.strokeDashoffset = len;
+    anim(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { ...at(delay, duration), easing, fill: "forwards" });
+  });
+
   const sub = intro.querySelector(".intro__sub");
   sub.style.top = `${by + bh + 22}px`;
   later(() => type(sub, T.sub, 14 * K), 3450);
@@ -251,23 +264,40 @@ function run() {
       later(() => (li.querySelector("b").textContent = res), 260);
     }, 250 + i * 720),
   );
+  // con todo dibujado y antes de la salida, la portada puede prepararse sin que se note (ver home.js)
+  later(() => {
+    intro.classList.add("is-idle");
+    document.dispatchEvent(new Event("intro:idle"));
+  }, 3900);
   const DUR = 4300; // entrada sin acelerar
   const TOTAL = DUR * K + HOLD; // la barra de progreso cubre también la pausa
   const bar = intro.querySelector(".intro__progress i");
   const pct = intro.querySelector(".intro__progress span");
-  const t0 = performance.now();
-  let raf = 0;
+  // 1 − (1 − p)², la misma curva que el número
+  const barAnim = anim(bar, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+    duration: TOTAL,
+    easing: "cubic-bezier(.3333,.6667,.6667,1)",
+    fill: "forwards",
+  });
   let shown = "000";
-  const progress = (t) => {
-    const p = Math.min((t - t0) / TOTAL, 1);
-    const e = 1 - Math.pow(1 - p, 2);
-    bar.style.transform = `scaleX(${e})`;
-    // el número solo se reescribe cuando cambia (cada cambio de texto vuelve a maquetar)
-    const n = String(Math.round(e * 100)).padStart(3, "0");
+  let counter = 0;
+  const count = () => {
+    const p = Math.min((barAnim.currentTime || 0) / TOTAL, 1);
+    const n = String(Math.round((1 - (1 - p) * (1 - p)) * 100)).padStart(3, "0");
     if (n !== shown) pct.textContent = shown = n;
-    if (p < 1) raf = requestAnimationFrame(progress);
+    if (p >= 1) clearInterval(counter);
   };
-  raf = requestAnimationFrame(progress);
+
+  // ------------------------------------------------------------ arranque: en el segundo fotograma, todo a la vez
+  let raf = requestAnimationFrame(() => {
+    raf = requestAnimationFrame(() => {
+      started = true;
+      anims.forEach((a) => a.play());
+      queue.forEach(([fn, ms]) => later(fn, ms));
+      counter = setInterval(count, 40);
+      timers.push(setTimeout(finish, TOTAL + 150));
+    });
+  });
 
   // ------------------------------------------------------------ salida
   let leaving = false;
@@ -275,6 +305,7 @@ function run() {
     if (leaving) return;
     leaving = true;
     timers.forEach(clearTimeout);
+    clearInterval(counter);
     cancelAnimationFrame(raf);
     removeEventListener("keydown", onKey);
     skip.remove();
@@ -293,16 +324,52 @@ function run() {
   };
   addEventListener("keydown", onKey);
   skip.addEventListener("click", finish);
-  timers.push(setTimeout(finish, TOTAL + 150));
 }
 
+// Escribe el texto a la velocidad pedida (ms por letra), pero como mucho un cambio por fotograma:
+// cada cambio de texto vuelve a maquetar y varios en el mismo fotograma no se llegan a ver.
 function type(node, text, speed) {
-  let i = 0;
-  const step = () => {
-    node.textContent = text.slice(0, ++i);
-    if (i < text.length) setTimeout(step, speed);
+  const t0 = performance.now();
+  const step = (now) => {
+    const i = Math.min(text.length, 1 + Math.floor((now - t0) / speed));
+    node.textContent = text.slice(0, i);
+    if (i < text.length) requestAnimationFrame(step);
   };
-  step();
+  step(t0);
+}
+
+// Un rectángulo desenfocado con un gaussiano de desviación s, sin filter: el desenfoque de un rectángulo es separable,
+// así que su opacidad es fx(x)·fy(y): un degradado horizontal de fondo multiplicado por una máscara vertical.
+function blurredRect(node, x, y, w, h, s, rgb, alpha) {
+  const e = 3 * s;
+  // función de distribución normal (Abramowitz y Stegun 7.1.26)
+  const phi = (z) => {
+    const t = 1 / (1 + 0.3275911 * (Math.abs(z) / Math.SQRT2));
+    const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+    return 0.5 * (1 + Math.sign(z) * erf);
+  };
+  const profile = (len, f) => {
+    const at = new Set([0, len + 2 * e]);
+    for (let t = -3; t <= 3; t += 0.5) {
+      at.add(e + t * s);
+      at.add(e + len + t * s);
+    }
+    return [...at]
+      .filter((p) => p >= 0 && p <= len + 2 * e)
+      .sort((a, b) => a - b)
+      .map((p) => f((phi((p - e) / s) - phi((p - e - len) / s)).toFixed(3), p.toFixed(1)))
+      .join(",");
+  };
+  const mask = `linear-gradient(180deg,${profile(h, (a, p) => `rgb(0 0 0/${a}) ${p}px`)})`;
+  Object.assign(node.style, {
+    left: `${x - e}px`,
+    top: `${y - e}px`,
+    width: `${w + 2 * e}px`,
+    height: `${h + 2 * e}px`,
+    background: `linear-gradient(90deg,${profile(w, (a, p) => `rgb(${rgb}/${(a * alpha).toFixed(3)}) ${p}px`)})`,
+    webkitMaskImage: mask,
+    maskImage: mask,
+  });
 }
 
 // Disolución en píxeles: cada casilla se encoge con un retardo según su distancia al nombre,
