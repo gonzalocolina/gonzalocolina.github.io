@@ -36,6 +36,11 @@ const setOpen = (open) => {
 };
 toggle?.addEventListener("click", () => setOpen(!nav.hasAttribute("data-open")));
 nav?.addEventListener("click", (e) => e.target.closest("a") && setOpen(false));
+document.addEventListener("pointerdown", (e) => {
+  if (!nav?.hasAttribute("data-open")) return;
+  const el = e.target instanceof Element ? e.target : e.target.parentElement;
+  if (!el?.closest(".nav")) setOpen(false);
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && nav?.hasAttribute("data-open")) {
     setOpen(false);
