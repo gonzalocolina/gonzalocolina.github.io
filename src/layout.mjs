@@ -64,7 +64,12 @@ export function renderPage({ site, page, body, alternates, asset, og }) {
       })}</script>`
     : "";
 
-  const nav = t.nav.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("");
+  const nav = t.nav
+    .map(([href, label]) => {
+      const cta = /#contact(o)?$/.test(href) ? ' class="nav__cta"' : "";
+      return `<li><a href="${href}"${cta}>${label}</a></li>`;
+    })
+    .join("");
   const langLink = otherPage
     ? `<a class="lang" href="${otherPage.url}" hreflang="${other}" lang="${other}" title="${esc(t.langSwitchLabel)}" data-lang="${other}">${t.langSwitch}<span class="visually-hidden"> · ${esc(t.langSwitchLabel)}</span></a>`
     : "";

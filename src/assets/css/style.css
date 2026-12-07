@@ -460,6 +460,23 @@ mark.todo {
   opacity: 1;
   transform: none;
 }
+/* Contacto es la acción de la barra: pastilla de acento, el resto sigue siendo texto */
+.nav__list a.nav__cta {
+  margin-left: 0.35rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+.nav__list a.nav__cta::after {
+  content: none;
+}
+.nav__list a.nav__cta:hover,
+.nav__list a.nav__cta.is-active,
+.nav__list a.nav__cta[aria-current="page"] {
+  color: var(--on-accent);
+  background: color-mix(in srgb, var(--accent) 86%, white);
+}
 .header-tools {
   display: flex;
   align-items: center;
@@ -551,6 +568,9 @@ mark.todo {
     padding: 0.8rem 0.75rem;
     font-size: 1.1rem;
     border-radius: var(--radius-s);
+  }
+  .js .nav__list a.nav__cta {
+    margin: 0.35rem 0 0;
   }
   .js .nav__list a::after {
     left: auto;
