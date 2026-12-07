@@ -413,6 +413,9 @@ function run() {
       barAnim.play();
       queue.forEach(([fn, ms]) => later(fn, ms));
       counter = setInterval(count, 60);
+      // quitar inert recalcula el estilo de toda la página (~570 elementos, 30-50 ms en un móvil de gama media):
+      // se hace al final de la pausa, con la pantalla quieta, y no durante la disolución ni la entrada de la portada
+      timers.push(setTimeout(release, TOTAL - 200));
       timers.push(setTimeout(finish, TOTAL + 150));
       const loop = (now) => {
         const dt = now - t0;
@@ -432,6 +435,12 @@ function run() {
   });
 
   // ------------------------------------------------------------ salida
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    page.forEach((n) => (n.inert = false));
+  };
   let leaving = false;
   const finish = () => {
     if (leaving) return;
@@ -442,15 +451,12 @@ function run() {
     barAnim.cancel();
     removeEventListener("keydown", onKey);
     skip.remove();
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        root.classList.remove("intro-on");
-      }),
-    );
-    dissolve(intro, netC, netCtx, { x: bx + bw / 2, y: by + bh / 2 }, () => {
+    release();
+    // el primer fotograma de la salida (casillas enteras, piezas ocultas y la portada en marcha) se queda quieto:
+    // su recálculo de estilo (~190 elementos) ya no congela casillas que se están encogiendo
+    dissolve(intro, netC, netCtx, { x: bx + bw / 2, y: by + bh / 2 }, () => root.classList.remove("intro-on"), () => {
       intro.remove();
       root.classList.remove("intro-built");
-      page.forEach((n) => (n.inert = false));
       document.dispatchEvent(new Event("intro:done"));
     });
   };
@@ -473,7 +479,7 @@ function type(node, text, speed) {
 }
 
 // Disolución en píxeles: reutiliza el lienzo principal a dpr=1 y dibuja en dos pasadas (fondo y destello).
-function dissolve(intro, c, ctx, center, done) {
+function dissolve(intro, c, ctx, center, start, done) {
   const W = innerWidth;
   const H = innerHeight;
   c.className = "intro__tiles";
@@ -531,10 +537,15 @@ function dissolve(intro, c, ctx, center, done) {
   };
   paint(0);
   intro.classList.add("is-leaving");
-  const t0 = performance.now();
-  const frame = (now) => {
-    if (paint(now - t0)) requestAnimationFrame(frame);
-    else done();
-  };
-  requestAnimationFrame(frame);
+  start();
+  // el reloj de las casillas arranca dos fotogramas después, cuando el fotograma pesado ya está en pantalla
+  requestAnimationFrame(() =>
+    requestAnimationFrame((t0) => {
+      const frame = (now) => {
+        if (paint(now - t0)) requestAnimationFrame(frame);
+        else done();
+      };
+      frame(t0);
+    }),
+  );
 }
