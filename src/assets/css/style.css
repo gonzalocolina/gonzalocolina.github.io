@@ -183,7 +183,13 @@ h1 em,
 h2 em {
   font-style: italic;
   font-weight: 350;
-  padding-right: 0.04em;
+  /* Fraunces en cursiva saca la j (y la g, la y, la f) por debajo de la caja
+     de línea. El color es el degradado recortado al texto: lo que se sale
+     queda transparente. El relleno agranda la zona pintada y el margen
+     negativo lo devuelve a su sitio, así que ni el interlineado ni el hueco
+     antes del punto cambian. */
+  padding: 0.06em 0.12em 0.28em 0.1em;
+  margin: -0.06em -0.08em -0.28em -0.1em;
   background: var(--grad);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2580,12 +2586,6 @@ caption {
   margin: 0;
   color: var(--muted);
 }
-.cv__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.9rem;
-}
 .cv__contact {
   list-style: none;
   padding: 0;
@@ -2595,9 +2595,6 @@ caption {
   text-align: right;
 }
 @media (max-width: 40rem) {
-  .cv__side {
-    align-items: flex-start;
-  }
   .cv__contact {
     text-align: left;
   }
@@ -3044,12 +3041,14 @@ html.intro-on:not(.intro-built)::before {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding: 0.12em 0.08em 0.18em;
-  margin: -0.12em -0.08em -0.18em;
+  /* la máscara tiene que cubrir lo que la cursiva saca de la caja, si no
+     recorta por abajo lo que el relleno de h2 em acaba de recuperar */
+  padding: 0.14em 0.2em 0.38em 0.18em;
+  margin: -0.14em -0.2em -0.38em -0.18em;
 }
 .w > * {
   display: inline-block;
-  transform: translateY(135%) rotate(4deg);
+  transform: translateY(175%) rotate(4deg);
   transform-origin: 0 100%;
   transition: transform 1.2s var(--ease-out);
   transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 75ms);
