@@ -29,6 +29,6 @@
 <g font-family="Plex Mono, monospace" font-size="13">
 <text x="488" y="174" fill="#8a7d71">β-cutoff</text>
 <text x="250" y="374" fill="#ffb070" text-anchor="middle">+0.42</text>
-<text x="616" y="380" fill="#8a7d71" text-anchor="end">alpha-beta · NNUE int16 · AVX2</text>
+<text x="616" y="380" fill="#8a7d71" text-anchor="end">neural net · match-tested · 1M nodes/s</text>
 </g>
 </svg>

@@ -32,5 +32,5 @@
 <rect x="361" y="148" width="58" height="15" rx="2" fill="#ff7a2f"/>
 <text x="365" y="159" font-family="Plex Mono, monospace" font-size="10" font-weight="500" fill="#1a0c04">R-400 0.81</text>
 </g>
-<text x="24" y="380" font-family="Plex Mono, monospace" font-size="13" fill="#8a7d71">YOLO11s · ByteTrack · ONNX FP16</text>
+<text x="24" y="380" font-family="Plex Mono, monospace" font-size="13" fill="#8a7d71">YOLO11s · synthetic data · real-time</text>
 </svg>

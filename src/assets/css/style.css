@@ -1700,16 +1700,13 @@ mark.todo {
   box-shadow: 0 14px 36px -14px color-mix(in srgb, var(--accent) 80%, transparent);
   transition:
     box-shadow 0.25s var(--ease-out),
-    translate 0.25s var(--ease-out),
     transform 0.15s var(--ease);
 }
 .play-cta:hover {
   color: #1a0c04;
-  translate: 0 -3px;
   box-shadow: 0 18px 36px -12px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 .play-cta:active {
-  translate: 0 -1px;
   transform: scale(0.985);
 }
 .play-cta__icon {
