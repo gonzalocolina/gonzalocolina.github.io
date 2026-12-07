@@ -126,7 +126,8 @@ ${body}
   <div class="wrap site-footer__inner">
     <div>
       <p class="site-footer__name">${esc(site.name)} · ${new Date().getFullYear()}</p>
-      <a class="to-top" href="#main">${t.top} <span aria-hidden="true">↑</span></a>
+      <a class="to-top" href="#main">${t.top} <span aria-hidden="true">↑</span></a>${isHome ? `
+      <a class="to-top to-top--replay" href="?intro=on">${t.replay} <span aria-hidden="true">↻</span></a>` : ""}
     </div>
     <ul class="site-footer__links">
       <li><a href="mailto:${site.email}">${icons.mail}<span>${site.email}</span></a></li>

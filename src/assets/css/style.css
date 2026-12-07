@@ -2813,6 +2813,16 @@ html.intro-on:not(.intro-built)::before {
 .to-top:hover span {
   transform: translateY(-3px);
 }
+/* en la portada: repite la entrada (?intro=on la muestra aunque ya se viera en esta sesión) */
+.to-top--replay {
+  margin-left: 1.25rem;
+}
+.to-top--replay:hover span {
+  transform: rotate(180deg);
+}
+:root.motion-off .to-top--replay {
+  display: none;
+}
 .site-footer__links {
   list-style: none;
   padding: 0;

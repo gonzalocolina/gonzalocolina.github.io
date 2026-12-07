@@ -34,6 +34,7 @@ export const site = {
       credits:
         'Tipografías <a href="https://github.com/undercasetype/Fraunces">Fraunces</a> e <a href="https://github.com/IBM/plex">IBM Plex</a> (OFL 1.1). Piezas de ajedrez <em>cburnett</em> de Colin M. L. Burnett (GPLv2+). Reglas del ajedrez con <a href="https://github.com/jhlywa/chess.js">chess.js</a> (BSD-2). Motor <a href="https://github.com/gonzalocolina/Optiline">Optiline</a> (GPL-3.0).',
       top: "Volver arriba",
+      replay: "Ver la intro otra vez",
     },
     en: {
       skip: "Skip to content",
@@ -56,6 +57,7 @@ export const site = {
       credits:
         'Typefaces <a href="https://github.com/undercasetype/Fraunces">Fraunces</a> and <a href="https://github.com/IBM/plex">IBM Plex</a> (OFL 1.1). <em>cburnett</em> chess pieces by Colin M. L. Burnett (GPLv2+). Chess rules by <a href="https://github.com/jhlywa/chess.js">chess.js</a> (BSD-2). <a href="https://github.com/gonzalocolina/Optiline">Optiline</a> engine (GPL-3.0).',
       top: "Back to top",
+      replay: "Replay the intro",
     },
   },
 };
