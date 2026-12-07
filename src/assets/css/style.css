@@ -412,6 +412,15 @@ mark.todo {
 .brand:hover {
   color: var(--text);
 }
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.nav__panel {
+  display: flex;
+  align-items: center;
+}
 .nav__list {
   display: flex;
   gap: 0.15rem;
@@ -460,27 +469,37 @@ mark.todo {
   opacity: 1;
   transform: none;
 }
-/* Contacto es la acción de la barra: pastilla de acento, el resto sigue siendo texto */
-.nav__list a.nav__cta {
+/* Contacto es la acción de la barra: pastilla de acento, el resto sigue siendo texto.
+   En el móvil hay una copia (nav__cta--bar) fuera del menú; la de la lista se oculta. */
+a.nav__cta {
+  display: block;
   margin-left: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
   color: var(--on-accent);
   background: var(--accent);
+  font-size: 0.93rem;
   font-weight: 600;
+  text-decoration: none;
   box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--accent) 85%, transparent);
 }
-.nav__list a.nav__cta::after {
+a.nav__cta::after {
   content: none;
 }
-.nav__list a.nav__cta:hover,
-.nav__list a.nav__cta.is-active,
-.nav__list a.nav__cta[aria-current="page"] {
+a.nav__cta:hover,
+a.nav__cta.is-active,
+a.nav__cta[aria-current="page"] {
   color: var(--on-accent);
   background: color-mix(in srgb, var(--accent) 86%, white);
+}
+a.nav__cta.nav__cta--bar {
+  display: none;
 }
 .header-tools {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  margin-left: 1rem;
 }
 .lang,
 .theme-toggle,
@@ -535,19 +554,26 @@ mark.todo {
     font: 500 0.9rem/1 var(--font);
     letter-spacing: 0;
   }
-  .js .nav__list {
+  .js a.nav__cta.nav__cta--bar {
+    display: block;
+    margin-left: 0;
+  }
+  .js .nav__cta-item {
+    display: none;
+  }
+  .js .nav__panel {
     position: absolute;
     left: 0;
     right: 0;
     top: 100%;
     flex-direction: column;
+    align-items: stretch;
     padding: 0.5rem var(--gutter) 1rem;
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
-    display: flex;
     visibility: hidden;
     opacity: 0;
     transform: translateY(-0.5rem);
@@ -556,7 +582,7 @@ mark.todo {
       transform 0.3s var(--ease-out),
       visibility 0s 0.3s;
   }
-  .js .nav[data-open] .nav__list {
+  .js .nav[data-open] .nav__panel {
     visibility: visible;
     opacity: 1;
     transform: none;
@@ -564,13 +590,13 @@ mark.todo {
       opacity 0.25s,
       transform 0.3s var(--ease-out);
   }
+  .js .nav__list {
+    flex-direction: column;
+  }
   .js .nav__list a {
     padding: 0.8rem 0.75rem;
     font-size: 1.1rem;
     border-radius: var(--radius-s);
-  }
-  .js .nav__list a.nav__cta {
-    margin: 0.35rem 0 0;
   }
   .js .nav__list a::after {
     left: auto;
@@ -579,7 +605,13 @@ mark.todo {
     bottom: auto;
     margin-top: -2px;
   }
-  :not(.js) .nav__list {
+  .js .nav__panel .header-tools {
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  :not(.js) .nav__list,
+  :not(.js) .nav__panel {
     flex-wrap: wrap;
   }
 }

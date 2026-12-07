@@ -66,10 +66,12 @@ export function renderPage({ site, page, body, alternates, asset, og }) {
 
   const nav = t.nav
     .map(([href, label]) => {
-      const cta = /#contact(o)?$/.test(href) ? ' class="nav__cta"' : "";
-      return `<li><a href="${href}"${cta}>${label}</a></li>`;
+      const cta = /#contact(o)?$/.test(href);
+      return `<li${cta ? ' class="nav__cta-item"' : ""}><a href="${href}"${cta ? ' class="nav__cta"' : ""}>${label}</a></li>`;
     })
     .join("");
+  const cta = t.nav.find(([href]) => /#contact(o)?$/.test(href));
+  const ctaBar = cta ? `<a class="nav__cta nav__cta--bar" href="${cta[0]}">${cta[1]}</a>` : "";
   const langLink = otherPage
     ? `<a class="lang" href="${otherPage.url}" hreflang="${other}" lang="${other}" title="${esc(t.langSwitchLabel)}" data-lang="${other}">${t.langSwitch}<span class="visually-hidden"> · ${esc(t.langSwitchLabel)}</span></a>`
     : "";
@@ -114,13 +116,16 @@ ${jsonld}
   <div class="wrap site-header__inner">
     <a class="brand" href="@home"${isHome ? ' aria-current="page"' : ""}><span class="brand__mark" aria-hidden="true">g</span><span class="brand__name">${esc(site.name)}</span></a>
     <nav class="nav" aria-label="${esc(t.navLabel)}">
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">${t.menu}</button>
-      <ul class="nav__list" id="nav-list">${nav}</ul>
+      ${ctaBar}
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-panel">${t.menu}</button>
+      <div class="nav__panel" id="nav-panel">
+        <ul class="nav__list">${nav}</ul>
+        <div class="header-tools">
+          ${langLink}
+          <button class="theme-toggle" type="button" aria-label="${esc(t.theme)}" title="${esc(t.theme)}">${icons.theme}</button>
+        </div>
+      </div>
     </nav>
-    <div class="header-tools">
-      ${langLink}
-      <button class="theme-toggle" type="button" aria-label="${esc(t.theme)}" title="${esc(t.theme)}">${icons.theme}</button>
-    </div>
   </div>
 </header>
 ${lang === site.defaultLang && isHome && t.langHint ? `<p class="lang-hint" hidden><span>${t.langHint}</span> <a href="${otherPage.url}" hreflang="${other}" lang="${other}">${t.langHintLink}</a></p>` : ""}

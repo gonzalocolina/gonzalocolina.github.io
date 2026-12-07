@@ -207,7 +207,7 @@ if (matchMedia("(pointer: fine)").matches)
   }
 
 // Portada: el menú marca la sección que se está leyendo
-const navLinks = [...document.querySelectorAll('.nav__list a[href*="#"]')].filter((a) => a.pathname === location.pathname);
+const navLinks = [...document.querySelectorAll('.nav a[href*="#"]')].filter((a) => a.pathname === location.pathname);
 if (navLinks.length && "IntersectionObserver" in window) {
   const byId = new Map(navLinks.map((a) => [a.hash.slice(1), a]));
   const nio = new IntersectionObserver(
