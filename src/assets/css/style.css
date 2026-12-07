@@ -2588,6 +2588,11 @@ caption {
   line-height: 1.7;
   text-align: right;
 }
+@media (max-width: 40rem) {
+  .cv__contact {
+    text-align: left;
+  }
+}
 .cv section {
   margin-bottom: 2rem;
 }
@@ -2629,9 +2634,6 @@ caption {
 }
 .cv-item ul {
   padding-left: 1.1rem;
-}
-.cv-actions {
-  margin-bottom: 2rem;
 }
 /* el enlace a esta misma web solo tiene sentido en el PDF impreso */
 .print-only {
@@ -3152,7 +3154,6 @@ html.intro-on:not(.intro-built)::before {
   .site-footer,
   .skip,
   .lang-hint,
-  .cv-actions,
   .no-print {
     display: none !important;
   }
