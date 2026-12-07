@@ -1012,7 +1012,9 @@ mark.todo {
   font-style: italic;
   color: var(--accent-ink);
 }
-.typer::after {
+.typer::after,
+.typer__text::after,
+.typer__size::after {
   content: "";
   display: inline-block;
   width: 2px;
@@ -1021,6 +1023,22 @@ mark.todo {
   vertical-align: -0.1em;
   background: var(--accent);
   animation: blink 1s steps(1) infinite;
+}
+/* home.js: todas las frases apiladas e invisibles en la misma celda reservan la altura de la más alta */
+.typer.is-split {
+  display: grid;
+}
+.typer.is-split::after {
+  content: none;
+}
+.typer.is-split > * {
+  grid-area: 1 / 1;
+}
+.typer__size {
+  visibility: hidden;
+}
+.typer__size::after {
+  animation: none;
 }
 .hero__lead {
   font-size: clamp(1.05rem, 1.4vw, 1.18rem);
@@ -1045,10 +1063,21 @@ mark.todo {
 .hero__copy > .actions {
   animation-delay: 1s;
 }
-/* mientras dura la intro, la portada espera quieta */
-.intro-on .hero,
-.intro-on .hero *,
-.intro-on .hero::before {
+/* Mientras dura la intro, la portada espera quieta. Solo se nombran los elementos que se animan: con
+   ".intro-on .hero *", quitar la clase de <html> obligaba a recalcular el estilo de toda la página justo en el
+   primer fotograma de la salida (113 ms con la CPU a 1/4). */
+.intro-on .hero__canvas,
+.intro-on .hero__top,
+.intro-on .ch,
+.intro-on .hero__role,
+.intro-on .hero__lead,
+.intro-on .actions,
+.intro-on .typer::after,
+.intro-on .typer__text::after,
+.intro-on .term,
+.intro-on .term__cmd--last,
+.intro-on .caret,
+.intro-on .glance li {
   animation-play-state: paused !important;
 }
 
@@ -2586,9 +2615,10 @@ html.intro-on:not(.intro-built)::before {
 .intro.is-leaving {
   background: transparent;
 }
+/* lo que hay bajo las casillas se oculta sin fundido: el fundido creaba una capa por elemento justo en el primer
+   fotograma de la salida, el más cargado, y las casillas lo tapan mientras se encogen */
 .intro.is-leaving > :not(.intro__tiles) {
-  opacity: 0;
-  transition: opacity 0.25s;
+  visibility: hidden;
 }
 .intro__svg {
   position: absolute;

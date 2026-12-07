@@ -9,15 +9,19 @@ const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 
 // Con intro, lo que no se ve hasta que la intro se va se prepara durante su pausa (intro:idle), cuando ya no dibuja
 // nada: así no compite con sus primeros fotogramas. Crear el contexto del lienzo, por ejemplo, bloquea la página
-// mientras el navegador prepara la GPU. Sin intro (o si falla y el <head> la quita), se hace en el momento.
+// mientras el navegador prepara la GPU. Cada tarea va en su propio fotograma (con 100 ms entre una y otra) para que
+// la barra de progreso no se pare. Sin intro (o si falla y el <head> la quita), se hace en el momento.
+let readyCount = 0;
 const ready = (fn) => {
   if (!root.classList.contains("intro-on")) return fn();
   let done = false;
+  const delay = 100 * readyCount++;
   const go = () => {
     if (done) return;
     done = true;
     mo.disconnect();
-    fn();
+    if (root.classList.contains("intro-on")) setTimeout(fn, delay);
+    else fn();
   };
   const mo = new MutationObserver(() => root.classList.contains("intro-on") || go());
   mo.observe(root, { attributes: true, attributeFilter: ["class"] });
@@ -48,35 +52,23 @@ if (title && !reduced) ready(() => {
 const typer = document.querySelector(".typer");
 if (typer && !reduced) {
   const words = JSON.parse(typer.dataset.words);
-  // las frases largas ocupan dos líneas en pantallas estrechas: se reserva la altura de la más alta
-  // para que el texto de debajo no salte mientras se escribe
-  const reserve = () => {
-    const shown = typer.textContent;
-    typer.style.minHeight = "";
-    let h = 0;
-    for (const word of words) {
-      typer.textContent = word;
-      h = Math.max(h, typer.offsetHeight);
-    }
-    typer.textContent = shown;
-    typer.style.minHeight = `${h}px`;
-  };
+  // las frases largas ocupan dos líneas en pantallas estrechas: para que el texto de debajo no salte mientras se
+  // escribe, todas las frases están apiladas e invisibles en la misma celda de una rejilla, que toma la altura de la
+  // más alta (ver .typer.is-split). Antes se medían con JS, forzando una maquetación por frase y en cada cambio de ancho.
+  const out = document.createElement("span");
+  out.className = "typer__text";
+  out.textContent = typer.textContent;
   ready(() => {
-    reserve();
-    document.fonts?.ready.then(reserve);
+    typer.textContent = "";
+    for (const word of words) {
+      const s = document.createElement("span");
+      s.className = "typer__size";
+      s.textContent = word;
+      typer.append(s);
+    }
+    typer.append(out);
+    typer.classList.add("is-split");
   });
-  // solo si cambia el ancho: en el móvil, la barra del navegador dispara resize al desplazarse
-  // y medir las frases fuerza varias maquetaciones seguidas en mitad del scroll
-  let reservedFor = innerWidth;
-  addEventListener(
-    "resize",
-    () => {
-      if (innerWidth === reservedFor) return;
-      reservedFor = innerWidth;
-      reserve();
-    },
-    { passive: true },
-  );
   let w = 0;
   let n = words[0].length;
   let deleting = true;
@@ -103,7 +95,7 @@ if (typer && !reduced) {
         w = (w + 1) % words.length;
       }
     } else n++;
-    typer.textContent = words[w].slice(0, Math.max(n, 0));
+    out.textContent = words[w].slice(0, Math.max(n, 0));
     let delay = deleting ? 32 : 62;
     if (!deleting && n >= words[w].length) {
       deleting = true;

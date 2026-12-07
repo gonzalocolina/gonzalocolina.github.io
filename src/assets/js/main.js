@@ -43,11 +43,17 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Borde de la cabecera al desplazarse
+// Borde de la cabecera al desplazarse: un marcador a 8 px del principio de la página y un IntersectionObserver.
+// Leer scrollY al cargar obligaba a maquetar la página entera en ese momento (una redistribución forzada), y el
+// manejador de scroll se ejecutaba en cada evento de desplazamiento.
 const header = document.querySelector(".site-header");
-const onScroll = () => header?.classList.toggle("is-scrolled", scrollY > 8);
-addEventListener("scroll", onScroll, { passive: true });
-onScroll();
+if (header && "IntersectionObserver" in window) {
+  const mark = document.createElement("div");
+  mark.setAttribute("aria-hidden", "true");
+  mark.style.cssText = "position:absolute;top:8px;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden";
+  document.body.prepend(mark);
+  new IntersectionObserver(([e]) => header.classList.toggle("is-scrolled", !e.isIntersecting)).observe(mark);
+}
 
 // Copiar al portapapeles
 for (const btn of document.querySelectorAll("[data-copy]")) {

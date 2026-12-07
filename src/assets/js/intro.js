@@ -309,9 +309,16 @@ function run() {
     cancelAnimationFrame(raf);
     removeEventListener("keydown", onKey);
     skip.remove();
-    // la portada empieza su entrada mientras la intro se deshace
-    page.forEach((n) => (n.inert = false));
-    root.classList.remove("intro-on");
+    // la portada empieza su entrada mientras la intro se deshace, pero dos fotogramas después: soltarla obliga a
+    // recalcular el estilo de toda la página y a crear las capas de su entrada, y en el mismo fotograma que el primero
+    // de la disolución daba el peor tirón de toda la intro. Las letras empiezan invisibles y con retardo: no se nota.
+    // Y quitar inert (que también recalcula toda la página) va un fotograma más tarde, para no sumarlo al anterior.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        root.classList.remove("intro-on");
+        requestAnimationFrame(() => page.forEach((n) => (n.inert = false)));
+      }),
+    );
     dissolve(intro, { x: bx + bw / 2, y: by + bh / 2 }, () => {
       anims.forEach((a) => a.cancel());
       intro.remove();
