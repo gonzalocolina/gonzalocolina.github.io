@@ -57,7 +57,7 @@ export class Board {
           s.type = "button";
           s.tabIndex = -1;
         }
-        s.className = "sq" + ((FILES.indexOf(sq[0]) + Number(sq[1])) % 2 === 0 ? " dark" : "");
+        s.className = "sq" + ((FILES.indexOf(sq[0]) + Number(sq[1])) % 2 === 1 ? " dark" : "");
         s.dataset.sq = sq;
         s.style.gridArea = `${row + 1} / ${col + 1}`;
         this.el.append(s);
