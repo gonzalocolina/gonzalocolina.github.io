@@ -158,15 +158,16 @@ if (canvas && canvas.getContext) {
   const resize = () => {
     if (!ctx) return false;
     const r = hero.getBoundingClientRect();
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const small = r.width < 640;
+    const d = small ? 1 : Math.min(devicePixelRatio || 1, 2);
     if (r.width === W && r.height === H && d === dpr) return false;
     dpr = d;
     W = r.width;
     H = r.height;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(Math.round((W * H) / 15000), W < 640 ? 38 : 90);
+    const count = Math.min(Math.round((W * H) / 15000), small ? 28 : 80);
     nodes = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
@@ -202,6 +203,10 @@ if (canvas && canvas.getContext) {
   };
 
   const LINK = 140;
+  const LINK2 = LINK * LINK;
+  // 4 niveles de opacidad para agrupar todas las aristas en 4-5 llamadas a stroke() en vez de 150+
+  const buckets = [[], [], [], [], []];
+  const alphas = [0.12, 0.24, 0.36, 0.48, 0.55];
   // La red se desvanece hacia los bordes con la misma elipse que antes hacía un mask-image en el CSS
   // (radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 100%)), pero aplicada al dibujar cada nodo
   // y cada línea: la máscara obligaba a la GPU a recomponer todo el lienzo con ella en cada fotograma.
@@ -213,8 +218,10 @@ if (canvas && canvas.getContext) {
   };
   const draw = (t = 0) => {
     ctx.clearRect(0, 0, W, H);
-    moveGlow();
-    for (const n of nodes) {
+    if (fine) moveGlow();
+    const len = nodes.length;
+    for (let i = 0; i < len; i++) {
+      const n = nodes[i];
       if (!reduced) {
         n.x += n.vx;
         n.y += n.vy;
@@ -222,55 +229,69 @@ if (canvas && canvas.getContext) {
         else if (n.x > W + 20) n.x = -20;
         if (n.y < -20) n.y = H + 20;
         else if (n.y > H + 20) n.y = -20;
-        // el cursor atrae ligeramente a los nodos cercanos
-        const dx = mouse.x - n.x;
-        const dy = mouse.y - n.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 200 * 200) {
-          n.x += dx * 0.004;
-          n.y += dy * 0.004;
+        if (fine) {
+          const dx = mouse.x - n.x;
+          const dy = mouse.y - n.y;
+          if (dx * dx + dy * dy < 40000) {
+            n.x += dx * 0.004;
+            n.y += dy * 0.004;
+          }
         }
       }
     }
-    ctx.lineWidth = 1;
-    // asignar un color obliga al lienzo a interpretarlo: solo se hace cuando cambia
-    let stroke = null;
-    let fill = null;
-    for (let i = 0; i < nodes.length; i++) {
+    for (let b = 0; b < 5; b++) buckets[b].length = 0;
+    for (let i = 0; i < len; i++) {
       const a = nodes[i];
-      for (let j = i + 1; j < nodes.length; j++) {
+      for (let j = i + 1; j < len; j++) {
         const b = nodes[j];
         const dx = a.x - b.x;
         const dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 > LINK * LINK) continue;
-        const m = fade((a.x + b.x) / 2, (a.y + b.y) / 2);
+        if (d2 > LINK2) continue;
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+        const m = fade(mx, my);
         if (m === 0) continue;
         const k = (1 - Math.sqrt(d2) / LINK) * m;
-        const mx = (a.x + b.x) / 2 - mouse.x;
-        const my = (a.y + b.y) / 2 - mouse.y;
-        const near = mx * mx + my * my < 180 * 180;
-        const s = near ? colors.a : colors.line;
-        if (s !== stroke) ctx.strokeStyle = stroke = s;
-        ctx.globalAlpha = k * (near ? 0.75 : 0.5);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
+        const near = fine && (mx - mouse.x) ** 2 + (my - mouse.y) ** 2 < 32400;
+        const bi = near ? 4 : Math.min(3, (k * 4) | 0);
+        buckets[bi].push(a.x, a.y, b.x, b.y);
       }
     }
-    for (const n of nodes) {
-      const m = fade(n.x, n.y);
-      if (m === 0) continue;
-      const dx = n.x - mouse.x;
-      const dy = n.y - mouse.y;
-      const near = dx * dx + dy * dy < 180 * 180;
-      const pulse = 0.6 + 0.4 * Math.sin(t / 900 + n.p);
-      ctx.globalAlpha = (near ? 1 : 0.35 + 0.45 * pulse) * m;
-      const f = near ? colors.b : colors.dot;
-      if (f !== fill) ctx.fillStyle = fill = f;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = colors.line;
+    for (let b = 0; b < 5; b++) {
+      const arr = buckets[b];
+      if (!arr.length) continue;
+      if (b === 4) ctx.strokeStyle = colors.a;
+      ctx.globalAlpha = alphas[b];
       ctx.beginPath();
-      ctx.arc(n.x, n.y, near ? n.r + 1 : n.r, 0, Math.PI * 2);
+      for (let i = 0; i < arr.length; i += 4) {
+        ctx.moveTo(arr[i], arr[i + 1]);
+        ctx.lineTo(arr[i + 2], arr[i + 3]);
+      }
+      ctx.stroke();
+    }
+    // Nodos agrupados en 3 niveles (tenue, normal, cercano al cursor)
+    ctx.fillStyle = colors.dot;
+    for (let pass = 0; pass < 3; pass++) {
+      if (pass === 2) {
+        if (!fine) break;
+        ctx.fillStyle = colors.b;
+      }
+      ctx.globalAlpha = pass === 0 ? 0.35 : pass === 1 ? 0.72 : 1;
+      ctx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const n = nodes[i];
+        const m = fade(n.x, n.y);
+        if (m === 0) continue;
+        const near = fine && (n.x - mouse.x) ** 2 + (n.y - mouse.y) ** 2 < 32400;
+        const p = near ? 2 : m * (0.6 + 0.4 * Math.sin(t / 900 + n.p)) < 0.55 ? 0 : 1;
+        if (p !== pass) continue;
+        const r = near ? n.r + 1 : n.r;
+        ctx.moveTo(n.x + r, n.y);
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -287,12 +308,14 @@ if (canvas && canvas.getContext) {
     ctx = canvas.getContext("2d");
     readColors();
     resize();
-    // con intro, el primer fotograma se pinta ya (tapado) y la animación espera a que la intro se vaya
+    // con intro, el primer fotograma se pinta ya (tapado) y el bucle espera a que la disolución termine (intro:done)
+    // para no competir con las casillas ni con la entrada del titular
     if (introOn()) {
       draw();
-      // la intro (o el <head>, si algo falla) quita la clase justo cuando la portada empieza a verse
+      document.addEventListener("intro:done", start, { once: true });
+      // respaldo si el <head> quita intro-on por timeout
       const mo = new MutationObserver(() => {
-        if (introOn()) return;
+        if (introOn() || document.querySelector(".intro")) return;
         mo.disconnect();
         start();
       });
@@ -307,18 +330,20 @@ if (canvas && canvas.getContext) {
       if (resize() && reduced) draw();
     }, 150);
   });
-  hero.addEventListener("pointermove", (e) => {
-    const r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left;
-    mouse.y = e.clientY - r.top;
-    if (!reduced) {
-      glow.tx = mouse.x;
-      glow.ty = mouse.y;
-    }
-  });
-  hero.addEventListener("pointerleave", () => {
-    mouse.x = mouse.y = -1e4;
-  });
+  if (fine) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+      if (!reduced) {
+        glow.tx = mouse.x;
+        glow.ty = mouse.y;
+      }
+    });
+    hero.addEventListener("pointerleave", () => {
+      mouse.x = mouse.y = -1e4;
+    });
+  }
   // se pausa fuera de la vista o con la pestaña oculta
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting && !document.hidden;

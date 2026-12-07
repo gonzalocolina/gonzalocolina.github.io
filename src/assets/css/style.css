@@ -75,8 +75,6 @@
   --radius-s: 12px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* el primer 42,5 % de --ease-out (hasta el 95 % del recorrido), reescalado: para acortar un desenfoque sin cambiarlo */
-  --ease-out-head: cubic-bezier(0.238, 0.665, 0.456, 0.91);
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -129,18 +127,20 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-/* grano fino sobre todo el sitio */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme="light"] body::after {
-  opacity: 0.035;
+/* grano fino sobre todo el sitio (solo escritorio: en móvil ahorra una pasada de composición a pantalla completa) */
+@media (min-width: 48.01rem) {
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :root[data-theme="light"] body::after {
+    opacity: 0.035;
+  }
 }
 img,
 video,
@@ -505,6 +505,14 @@ mark.todo {
 }
 
 @media (max-width: 52rem) {
+  .site-header {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+  }
   .js .nav .nav__toggle {
     display: inline-grid;
     font: 500 0.9rem/1 var(--font);
@@ -867,19 +875,21 @@ mark.todo {
     radial-gradient(44rem 28rem at 88% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
     radial-gradient(34rem 24rem at 0% 100%, color-mix(in srgb, var(--accent-3) 10%, transparent), transparent 70%);
 }
-/* el brillo que sigue al cursor (o al dedo) va en su propia capa y se mueve con transform:
-   home.js solo cambia --gx/--gy en .hero__glow, sin recalcular la portada ni repintarla */
-.hero__glow::before {
-  content: "";
-  position: absolute;
-  left: 75%;
-  top: 30%;
-  width: 1400px;
-  height: 1400px;
-  margin: -700px 0 0 -700px;
-  background: radial-gradient(700px circle at 50% 50%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 70%);
-  transform: translate(var(--gx, 0px), var(--gy, 0px));
-  will-change: transform;
+/* el brillo que sigue al cursor va en su propia capa solo en dispositivos con ratón:
+   en móvil no existe hover y ahorra una textura de 1400×1400 px en la GPU */
+@media (pointer: fine) {
+  .hero__glow::before {
+    content: "";
+    position: absolute;
+    left: 75%;
+    top: 30%;
+    width: 1400px;
+    height: 1400px;
+    margin: -700px 0 0 -700px;
+    background: radial-gradient(700px circle at 50% 50%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 70%);
+    transform: translate(var(--gx, 0px), var(--gy, 0px));
+    will-change: transform;
+  }
 }
 /* retícula muy sutil */
 .hero::before {
@@ -968,14 +978,10 @@ mark.todo {
 .hero__title.is-split .ch {
   display: inline-block;
   opacity: 0;
-  transform: translateY(0.45em) rotate(5deg);
-  filter: blur(10px);
-  /* el desenfoque va aparte y más corto: sigue el mismo tramo de la curva hasta que solo queda medio píxel y ahí
-     acaba, en vez de tener a la GPU desenfocando cada letra durante el segundo entero (ver ch-sharp) */
-  animation:
-    ch-in 1s var(--ease-out) forwards,
-    ch-sharp 0.425s var(--ease-out-head) forwards;
-  animation-delay: calc(var(--i) * 45ms + 100ms);
+  transform: translateY(0.45em) rotate(5deg) scale(0.92);
+  /* solo transform y opacity (100 % compositor): animar filter: blur() en 21 letras hundía el móvil */
+  animation: ch-in 0.9s var(--ease-out) forwards;
+  animation-delay: calc(var(--i) * 40ms + 80ms);
 }
 @media (max-width: 48rem) {
   .hero__title {
@@ -1024,9 +1030,11 @@ mark.todo {
   background: var(--accent);
   animation: blink 1s steps(1) infinite;
 }
-/* home.js: todas las frases apiladas e invisibles en la misma celda reservan la altura de la más alta */
+/* home.js: todas las frases apiladas e invisibles en la misma celda reservan la altura de la más alta;
+   contain: layout style aísla cada cambio de letra para que no maquete toda la portada */
 .typer.is-split {
   display: grid;
+  contain: layout style;
 }
 .typer.is-split::after {
   content: none;
@@ -1094,9 +1102,7 @@ mark.todo {
     0 0 80px -30px color-mix(in srgb, var(--accent) 50%, transparent);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.4s var(--ease-out);
-  animation:
-    rise-card 1.2s 0.5s var(--ease-out) both,
-    card-sharp 0.51s 0.5s var(--ease-out-head) both;
+  animation: rise-card 1.1s 0.45s var(--ease-out) both;
 }
 .term::before {
   content: "";
@@ -1233,8 +1239,26 @@ mark.todo {
   padding-block: 1.25rem;
   border-block: 1px solid var(--line);
   background: var(--surface);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  contain: layout style paint;
+}
+/* desvanecido en los bordes con dos degradados fijos en vez de mask-image (evita recomponer la máscara cada fotograma) */
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10%;
+  z-index: 1;
+  pointer-events: none;
+}
+.marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--surface), transparent);
+}
+.marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--surface), transparent);
 }
 .marquee__track {
   display: flex;
@@ -1814,6 +1838,7 @@ mark.todo {
   position: absolute;
   inset: 0;
   z-index: -1;
+  contain: strict;
 }
 /* Cada mancha lleva ya horneado el desenfoque gaussiano de 50 px que antes hacía un filter: blur() sobre el grupo:
    el degradado es el perfil del círculo original tras el desenfoque y la caja crece 150 px (3σ) por lado sin mover
@@ -1914,10 +1939,9 @@ mark.todo {
   background-position: 100% 100%;
 }
 .contact .btn {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(15, 12, 10, 0.55);
   color: #f5f2ec;
   border-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(6px);
 }
 .contact .btn:hover {
   border-color: #fff;
@@ -2620,68 +2644,23 @@ html.intro-on:not(.intro-built)::before {
 .intro.is-leaving > :not(.intro__tiles) {
   visibility: hidden;
 }
-.intro__svg {
+.intro__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
+  pointer-events: none;
 }
-.intro__edges path {
-  stroke: #3a332d;
-  stroke-width: 1;
-  fill: none;
-}
-.intro__signal path {
-  stroke: #ff7a2f;
-  stroke-width: 1.6;
-  fill: none;
-  filter: drop-shadow(0 0 4px rgba(255, 122, 47, 0.8));
-}
-.intro__nodes circle {
-  fill: #1d1a17;
-  stroke: #6b5a4c;
-  stroke-width: 1.2;
-}
-.intro__nodes circle.is-on {
-  stroke: #ff7a2f;
-}
-/* la placa bajo el nombre: el desenfoque va horneado en sus degradados (intro.js, blurredRect) */
 .intro__plate {
   position: absolute;
   pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgba(12, 10, 9, 0.88) 35%, rgba(12, 10, 9, 0.52) 70%, transparent);
 }
-/* el nombre y la caja de detección: su propia capa, solo de la altura de su franja (intro.js la coloca) */
 .intro__focus {
-  will-change: transform;
-}
-.intro__name {
-  fill: none;
-  stroke: #f5f2ec;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.intro__scan {
-  stroke: #ffc24b;
-  stroke-width: 2;
-  filter: drop-shadow(0 0 8px rgba(255, 194, 75, 0.9));
-}
-.intro__box,
-.intro__ticks path {
-  fill: none;
-  stroke: #ff7a2f;
-  stroke-width: 1.5;
-}
-.intro__ticks path {
-  stroke-width: 3;
-}
-.intro__tag rect {
-  fill: #ff7a2f;
-}
-.intro__tag text {
-  fill: #1a0c04;
-  font: 500 13px var(--mono);
-  letter-spacing: 0.02em;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
 }
 .intro__sub {
   position: absolute;
@@ -2691,7 +2670,8 @@ html.intro-on:not(.intro-built)::before {
   text-align: center;
   color: #aaa49b;
   letter-spacing: 0.08em;
-  min-height: 1.6em;
+  height: 1.8em;
+  contain: strict;
 }
 .intro__corner {
   position: absolute;
@@ -2716,6 +2696,7 @@ html.intro-on:not(.intro-built)::before {
   list-style: none;
   color: #8d877e;
   font-size: 0.72rem;
+  contain: layout style;
 }
 .intro__log li {
   animation: line-in 0.3s var(--ease-out) both;
@@ -2737,6 +2718,7 @@ html.intro-on:not(.intro-built)::before {
   bottom: clamp(1rem, 3vw, 2rem);
   height: 1px;
   background: #27231f;
+  contain: layout style;
 }
 .intro__progress i {
   position: absolute;
@@ -2749,9 +2731,13 @@ html.intro-on:not(.intro-built)::before {
   position: absolute;
   right: 0;
   bottom: 0.6rem;
+  width: 3.5ch;
+  height: 1.5em;
+  text-align: right;
   color: #f5f2ec;
   font-size: 0.72rem;
   letter-spacing: 0.1em;
+  contain: strict;
 }
 .intro__skip {
   position: fixed;
@@ -2761,11 +2747,10 @@ html.intro-on:not(.intro-built)::before {
   padding: 0.55rem 1.1rem;
   border: 1px solid #3b3530;
   border-radius: 999px;
-  background: rgba(12, 10, 9, 0.6);
+  background: rgba(12, 10, 9, 0.85);
   color: #f5f2ec;
   font: 500 0.82rem/1 var(--font);
   cursor: pointer;
-  backdrop-filter: blur(6px);
   animation: fade-in 0.6s 0.4s both;
   transition: border-color 0.2s, color 0.2s;
 }
@@ -2925,14 +2910,6 @@ html.intro-on:not(.intro-built)::before {
     scale: 1;
   }
 }
-@keyframes card-sharp {
-  from {
-    filter: blur(6px);
-  }
-  to {
-    filter: none;
-  }
-}
 @keyframes line-in {
   from {
     opacity: 0;
@@ -2947,11 +2924,6 @@ html.intro-on:not(.intro-built)::before {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes ch-sharp {
-  to {
-    filter: none;
   }
 }
 @keyframes blink {
@@ -3039,13 +3011,20 @@ html.intro-on:not(.intro-built)::before {
 .js .eyebrow[data-reveal].is-in .eyebrow__n::after {
   transform: none;
 }
-/* las portadas de los proyectos se destapan de arriba abajo y la imagen se asienta */
-.js .project[data-reveal] .project__cover {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 1.3s var(--ease-out) calc(var(--d, 0ms) + 0.15s);
+/* las portadas de los proyectos se destapan de arriba abajo con una cortina en transform (100 % compositor, sin clip-path) */
+.js .project[data-reveal] .project__cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--surface);
+  transform-origin: 50% 100%;
+  transform: scaleY(1);
+  transition: transform 1.2s var(--ease-out) calc(var(--d, 0ms) + 0.15s);
+  pointer-events: none;
 }
-.js .project[data-reveal].is-in .project__cover {
-  clip-path: inset(0);
+.js .project[data-reveal].is-in .project__cover::before {
+  transform: scaleY(0);
 }
 .js .project[data-reveal]:not(.is-in) .project__cover > img,
 .js .project[data-reveal]:not(.is-in) .project__cover--art > svg {
@@ -3070,14 +3049,16 @@ html.intro-on:not(.intro-built)::before {
   opacity: 1;
   transform: none;
 }
-:root.motion-off .project[data-reveal] .project__cover {
-  clip-path: none;
+:root.motion-off .project[data-reveal] .project__cover::before {
+  display: none;
 }
 /* sin movimiento, la tira se queda quieta: una sola copia, centrada y en varias líneas si hace falta */
 :root.motion-off .marquee {
   justify-content: center;
-  -webkit-mask-image: none;
-  mask-image: none;
+}
+:root.motion-off .marquee::before,
+:root.motion-off .marquee::after {
+  display: none;
 }
 :root.motion-off .marquee__track {
   flex: 0 1 auto;
