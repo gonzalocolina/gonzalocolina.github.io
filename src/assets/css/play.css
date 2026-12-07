@@ -154,6 +154,7 @@
 }
 
 .play {
+  --player-h: 3.1rem; /* alto de las barras de jugador; el panel lateral se baja lo mismo */
   padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 6vw, 4.5rem);
 }
 .play__head {
@@ -174,9 +175,16 @@
   gap: 1rem clamp(1rem, 3vw, 2rem);
   align-items: start;
 }
+/* en dos columnas el panel empieza a la altura del tablero, no de la barra del jugador de arriba */
+.play__side {
+  margin-top: var(--player-h);
+}
 @media (max-width: 62rem) {
   .play__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .play__side {
+    margin-top: 0;
   }
 }
 
@@ -240,7 +248,7 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  min-height: 3.1rem;
+  min-height: var(--player-h);
   padding: 0.45rem 0.1rem;
 }
 .player__icon {
