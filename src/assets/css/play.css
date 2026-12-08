@@ -248,8 +248,10 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  min-height: var(--player-h);
+  /* alto fijo: lo que aparece y desaparece en la barra (pensando, capturas) no debe mover el tablero */
+  height: var(--player-h);
   padding: 0.45rem 0.1rem;
+  overflow: hidden;
 }
 .player__icon {
   flex: none;
@@ -271,6 +273,8 @@
   box-shadow: 0 0 0 3px var(--glow), 0 0 18px -2px var(--glow);
 }
 .player__name {
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
@@ -284,9 +288,10 @@
 .player__caps {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.15rem 0.35rem;
   min-width: 0;
+  overflow: hidden;
 }
 /* fondo claro para que se vean también las piezas negras */
 .player__caps:not(:empty) {
@@ -296,6 +301,7 @@
 }
 .player__caps .cap {
   display: flex;
+  flex: none;
 }
 .player__caps svg {
   width: 1.2rem;
@@ -305,11 +311,13 @@
   margin-left: -0.6rem;
 }
 .player__adv {
+  flex: none;
   font: 500 0.8rem/1 var(--mono);
   color: #4a4038;
 }
 .player__score,
 .player__thinking {
+  flex: none;
   margin-left: auto;
   font: 500 0.85rem/1 var(--mono);
   white-space: nowrap;
@@ -343,10 +351,17 @@
   background: currentColor;
   animation: dots 1.1s ease-in-out infinite;
 }
-.player__thinking i:nth-child(2) {
+/* en pantallas estrechas no caben nivel, capturas y «pensando»: quedan los puntos (el estado lo dice debajo) */
+@media (max-width: 24rem) {
+  .player__name small,
+  .player__thinking span {
+    display: none;
+  }
+}
+.player__thinking i:nth-of-type(2) {
   animation-delay: 0.15s;
 }
-.player__thinking i:nth-child(3) {
+.player__thinking i:nth-of-type(3) {
   animation-delay: 0.3s;
 }
 @keyframes dots {
@@ -483,6 +498,7 @@
 
 .play-status {
   min-height: 1.6em;
+  line-height: 1.6;
   margin: 0.4rem 0 0;
   font-weight: 500;
   color: var(--muted);
@@ -609,6 +625,16 @@ select {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+/* la línea del motor cambia varias veces por segundo: alto fijo de tres líneas para que el panel no salte */
+.engine-info dd[data-info="pv"] {
+  height: 4.5em;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .eval-score {
   font: 500 1.6rem/1.1 var(--mono);

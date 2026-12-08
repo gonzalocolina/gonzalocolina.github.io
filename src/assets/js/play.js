@@ -285,7 +285,7 @@ function renderPlayers(fen) {
     const adv = color === "w" ? diff : -diff;
     let tag = "";
     if (over) tag = `<b class="player__score">${over.winner ? (over.winner === color ? "1" : "0") : "½"}</b>`;
-    else if (thinking && !isUser) tag = `<span class="player__thinking">${T.thinkingShort}<i></i><i></i><i></i></span>`;
+    else if (thinking && !isUser) tag = `<span class="player__thinking"><span>${T.thinkingShort}</span><i></i><i></i><i></i></span>`;
     el.innerHTML =
       `<span class="player__icon" aria-hidden="true"><svg viewBox="0 0 45 45"><use href="#p-${color}K"></use></svg></span>` +
       `<span class="player__name">${isUser ? T.you : "Optiline"}${isUser ? "" : `<small>${T.level(level)}</small>`}</span>` +
