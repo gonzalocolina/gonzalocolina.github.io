@@ -251,7 +251,6 @@
   /* alto fijo: lo que aparece y desaparece en la barra (pensando, capturas) no debe mover el tablero */
   height: var(--player-h);
   padding: 0.45rem 0.1rem;
-  overflow: hidden;
 }
 .player__icon {
   flex: none;
