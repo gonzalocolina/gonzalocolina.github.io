@@ -154,7 +154,7 @@ async function build() {
       }),
     );
     if (alt === undefined) fail(`${file}: {{img ${name}}} sin texto alternativo`);
-    const variants = [640, 1280].filter((w) => existsSync(join(imgDir, `${name}-${w}.webp`)));
+    const variants = [640, 1280, 1920].filter((w) => existsSync(join(imgDir, `${name}-${w}.webp`)));
     let src, srcset, size;
     if (variants.length) {
       const big = `${name}-${variants.at(-1)}.webp`;
