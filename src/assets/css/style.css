@@ -1720,10 +1720,6 @@ a.nav__cta.nav__cta--bar {
 .project:hover .more .arrow {
   transform: translateX(4px);
 }
-.project__lock {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
 .project .tags {
   margin-bottom: 1.3rem;
 }
@@ -1799,7 +1795,7 @@ a.nav__cta.nav__cta--bar {
   transform: translateX(5px);
 }
 
-/* tarjeta "código privado" y similares */
+/* avisos, como jugar sin JavaScript */
 .note {
   display: flex;
   gap: 0.7rem;
@@ -2068,9 +2064,20 @@ a.nav__cta.nav__cta--bar {
   margin-block: 0 clamp(2.5rem, 6vw, 4rem);
 }
 .case-media img,
+.case-media video,
+.figure img,
 .gallery img {
   border-radius: var(--radius-s);
   border: 1px solid var(--line);
+}
+/* los vídeos reservan su sitio antes de cargar */
+.media--video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface-2);
 }
 .case-media figcaption,
 .figure figcaption {

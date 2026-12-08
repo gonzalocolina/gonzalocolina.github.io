@@ -10,6 +10,11 @@ al diseño: sobria, precisa, con cifras en fuente monoespaciada que enlazan a la
 
 ## Estado (2026-11-17)
 
+**RoadSignAI y OpenFleetAGV públicos (2026-12-08).** RoadSignAI enlaza a su repo y su caso de estudio describe el modelo
+de la demo (40 clases, lector de límites, mAP50 0,90 en GTSDB y UAH) con la v1 como comparativa; se retiró el recall 0,95 de
+dos etapas, que el propio repo marca como contaminado. OpenFleetAGV entra como sexto proyecto: tarjeta ancha en la portada,
+caso de estudio en ES y EN, entrada en el CV y vídeo del panel. Vídeos en `src/assets/video/` copiados de `docs/` de cada repo.
+
 **Intro y maquetación editorial (2026-11-17).** Tomando la idea (no la ejecución) de las webs de referencia: una intro
 temática de la profesión y titulares editoriales a todo el ancho. La intro (`intro.js`) dibuja una red neuronal, traza
 "Gonzalo Colina." con glifos propios de una sola línea, lo encuadra con una caja de detección estilo YOLO
@@ -41,7 +46,6 @@ Publicada en https://gonzalocolina.github.io; el workflow la vuelve a publicar c
 (`node build.mjs --strict --publish`).
 
 **Opcional:**
-- Vídeo de RoadSignAI (`src/assets/video/roadsignai.mp4`).
 - PDF del CV (la página `/cv/` ya se imprime bien como PDF).
 - Llevar el build wasm al repo Optiline (`tools/engine/sync-search.patch` + `web_main.cpp`) y publicarlo con cada release.
 - Enlazar la web en los CV, en LinkedIn y en el README del perfil de GitHub.
@@ -50,7 +54,7 @@ Publicada en https://gonzalocolina.github.io; el workflow la vuelve a publicar c
 
 | Tema | Decisión |
 | --- | --- |
-| RoadSignAI | Repo privado por ahora: vídeo en la web y "código disponible bajo petición". Sin demo en el navegador |
+| RoadSignAI | Repo público: https://github.com/gonzalocolina/RoadSignAI (AGPL-3.0; pesos DFG solo uso no comercial). Sin demo en el navegador |
 | Tecnología | Sin Astro ni framework. HTML, CSS y JS propios, con un script de build sin dependencias (sección 3) |
 | Navegador para pruebas | El Chromium del sistema (`/usr/bin/chromium`); ningún proyecto descarga el suyo |
 | Idiomas | Español e inglés desde el lanzamiento, con un botón ES/EN en la cabecera |
@@ -124,6 +128,7 @@ _site/                       salida (no se versiona)
 | `/` | `/en/` |
 | `/proyectos/optiline/` | `/en/projects/optiline/` |
 | `/proyectos/roadsignai/` | `/en/projects/roadsignai/` |
+| `/proyectos/openfleetagv/` | `/en/projects/openfleetagv/` |
 | `/proyectos/tfg-marvel-champions/` | `/en/projects/marvel-champions/` |
 | `/proyectos/aquilae/` | `/en/projects/aquilae/` |
 | `/proyectos/pasos-de-maria/` | `/en/projects/pasos-de-maria/` |
@@ -145,7 +150,8 @@ El sitio de usuario no puede tener ninguna ruta `/Aquilae/`, o la tapará.
    | Proyecto | Medio | Cifras con su prueba |
    | --- | --- | --- |
    | Optiline | Tablero que reproduce una partida o enlace a `/jugar/` | ~3100 ± 35 Elo (SF18 UCI_Elo, 100 ms) → informe del experimento · ~1 M posiciones/s en un hilo · más de 80 experimentos |
-   | RoadSignAI | Vídeo de la detección | 73 FPS · mAP50 0,626 (con el método de medida explicado) |
+   | RoadSignAI | Vídeo de la detección | mAP50 0,90 en GTSDB y UAH · 94 % de límites bien leídos |
+   | OpenFleetAGV | Captura del panel; vídeo en el caso de estudio | 47 entregas/h · 99 % de recogidas · 0 atascos largos en 16 h simuladas |
    | TFG Marvel Champions | Capturas del escritorio y del móvil | 9,7/10 · 100 clientes a la vez, 0 errores, propagación p95 de 12 ms → arnés de carga |
 
 3. **Más proyectos (tarjetas):**
@@ -193,8 +199,13 @@ La misma estructura para todos:
 ### 8.2 RoadSignAI
 
 - Vídeo corto (WebM/AV1 y MP4/H.264, menos de 3 MB) con póster. Se reproduce solo cuando está a la vista y sin sonido.
-- El caso de estudio explica el modelo, el dataset, cómo se midió y en qué hardware salen los 73 FPS.
-- "Código disponible bajo petición". No se enlaza al repo privado.
+- El caso de estudio explica el modelo de la demo, los datos, cómo se midió y el hardware; la comparativa v1 (73 FPS en la GTX 1650) queda como sección aparte.
+- El código se enlaza desde la portada y el caso de estudio: https://github.com/gonzalocolina/RoadSignAI (AGPL-3.0). Los pesos entrenados con DFG son solo para uso no comercial.
+
+### 8.3 OpenFleetAGV
+
+- Repo público: https://github.com/gonzalocolina/OpenFleetAGV (MIT). Sin demo en el navegador: el panel necesita el simulador en marcha.
+- Vídeo del panel (`docs/img/demo.mp4`) y póster desde `docs/img/demo_still.png`. Las cifras salen de `docs/benchmarks.md`.
 
 ## 9. Diseño
 

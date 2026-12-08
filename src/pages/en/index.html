@@ -88,7 +88,7 @@
     <div class="section__head">
       <span class="eyebrow"><span class="eyebrow__n">02</span>Projects</span>
       <h2 id="projects-h">What I have <em>built</em>.</h2>
-      <p>Web, mobile and artificial intelligence. Each one has its own page with the problem, how I solved it and the results.</p>
+      <p>Web and mobile, artificial intelligence and robotics. Each one has its own page with the problem, how I solved it and the results.</p>
     </div>
 
     <div class="projects">
@@ -119,15 +119,15 @@
         <div class="project__body">
           <p class="project__kicker">Computer vision · AI</p>
           <h3><a href="@roadsignai">RoadSignAI</a></h3>
-          <p class="project__summary">Real-time traffic sign detector: 36 sign types, labelled with the Spanish DGT catalogue codes, and tracking of each sign across frames. Compares five YOLO models on the official GTSDB test set.</p>
+          <p class="project__summary">Traffic-sign detector for dashcam video: 40 sign types labelled with Spain’s 2025 DGT catalogue codes, a second model that reads speed limits, and tracking of each sign across frames.</p>
           <ul class="highlights">
-            <li><b>73 FPS</b><span>on a laptop GPU</span></li>
-            <li><b>0.95</b><span>recall with detector and classifier</span></li>
+            <li><b>0.90</b><span>mAP50 on Spanish and German roads</span></li>
+            <li><b>94%</b><span>of speed limits read correctly</span></li>
           </ul>
           <ul class="tags"><li>Python</li><li>PyTorch</li><li>YOLO</li><li>ONNX</li></ul>
           <div class="project__links">
             <a class="more" href="@roadsignai">View project <span class="arrow" aria-hidden="true">→</span></a>
-            <span class="project__lock">Private code</span>
+            <a href="https://github.com/gonzalocolina/RoadSignAI">Code</a>
           </div>
         </div>
       </article>
@@ -151,6 +151,27 @@
           <div class="project__links">
             <a class="more" href="@optiline">View project <span class="arrow" aria-hidden="true">→</span></a>
             <a href="https://github.com/gonzalocolina/Optiline">Code</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project project--wide" data-reveal>
+        <div class="project__cover project__cover--shots">
+          {{img openfleetagv-dashboard | OpenFleetAGV web dashboard with the hall map, robots and people, fleet indicators and a robot’s onboard camera | sizes=(min-width: 72rem) 36rem, (min-width: 56rem) 55vw, 100vw}}
+        </div>
+        <div class="project__body">
+          <p class="project__kicker">Robotics · Fleet management</p>
+          <h3><a href="@openfleetagv">OpenFleetAGV</a></h3>
+          <p class="project__summary">A simulated warehouse with six autonomous robots moving pallets and carts among people and forklifts, and a fleet manager that gives them orders through the VDA 5050 industry standard over MQTT. SLAM, vision for docking, traffic control and predictive maintenance, all on a laptop CPU.</p>
+          <ul class="highlights">
+            <li><b>47</b><span>deliveries an hour with six robots</span></li>
+            <li><b>99%</b><span>successful pick-ups</span></li>
+            <li><b>0</b><span>long stalls in 16 simulated hours</span></li>
+          </ul>
+          <ul class="tags"><li>Python</li><li>VDA 5050</li><li>MQTT</li><li>ONNX</li><li>React</li><li>Docker</li></ul>
+          <div class="project__links">
+            <a class="more" href="@openfleetagv">View project <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="https://github.com/gonzalocolina/OpenFleetAGV">Code</a>
           </div>
         </div>
       </article>

@@ -62,8 +62,15 @@
     <div class="cv-item">
       <div class="cv-item__head"><h3>RoadSignAI · detector de señales de tráfico</h3><span class="cv-item__when">Python · PyTorch · YOLO</span></div>
       <ul>
-        <li>36 tipos de señal con los códigos del catálogo de la DGT, seguimiento entre fotogramas con ByteTrack y exportación a ONNX.</li>
-        <li>Comparación de cinco modelos en el test oficial de GTSDB. YOLO11s: mAP50 0,626 a 73 FPS en una GPU de portátil.</li>
+        <li>40 tipos de señal con los códigos del catálogo DGT 2025 en vídeo de salpicadero, con un lector de límites de velocidad (MobileNetV3) y seguimiento con BoT-SORT.</li>
+        <li>Datos reales y sintéticos generados con los pictogramas oficiales. YOLO11s: mAP50 0,90 en los test de GTSDB y de carreteras españolas.</li>
+      </ul>
+    </div>
+    <div class="cv-item">
+      <div class="cv-item__head"><h3>OpenFleetAGV · flota de robots de almacén</h3><span class="cv-item__when">Python · VDA 5050 · MQTT · React</span></div>
+      <ul>
+        <li>Almacén simulado con seis robots autónomos, personas y carretillas, y un gestor de flota que habla VDA 5050 v3.0.0 por MQTT en procesos separados, todo en CPU.</li>
+        <li>SLAM y localización, visión para atracar, control de tráfico sin interbloqueos y mantenimiento predictivo. 47 entregas por hora y 99 % de recogidas en 16 horas simuladas.</li>
       </ul>
     </div>
     <div class="cv-item">
