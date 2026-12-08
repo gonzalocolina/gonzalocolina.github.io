@@ -1,17 +1,16 @@
 <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
-<linearGradient id="rs-sky" x1="0" y1="0" x2="0" y2="214" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0c0a09"/><stop offset="0.7" stop-color="#1a1613"/><stop offset="1" stop-color="#2a221d"/></linearGradient>
-<linearGradient id="rs-ground" x1="0" y1="214" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14110f"/><stop offset="1" stop-color="#0a0908"/></linearGradient>
-<linearGradient id="rs-road" x1="0" y1="214" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#231e1a"/><stop offset="1" stop-color="#2e2722"/></linearGradient>
-<radialGradient id="rs-glow" cx="320" cy="214" r="300" gradientTransform="matrix(1 0 0 .22 0 166.9)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a2f" stop-opacity=".16"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+<linearGradient id="rs-sky" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0c0a09"/><stop offset="0.65" stop-color="#191512"/><stop offset="1" stop-color="#2a221d"/></linearGradient>
+<linearGradient id="rs-ground" x1="0" y1="194" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a1613"/><stop offset="0.45" stop-color="#110f0d"/><stop offset="1" stop-color="#0a0908"/></linearGradient>
+<linearGradient id="rs-road" x1="0" y1="208" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1f1a17"/><stop offset="1" stop-color="#2e2722"/></linearGradient>
+<radialGradient id="rs-glow" cx="320" cy="206" r="300" gradientTransform="matrix(1 0 0 .25 0 154.5)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a2f" stop-opacity=".15"/><stop offset=".3" stop-color="#ff7a2f" stop-opacity=".09"/><stop offset=".6" stop-color="#ff7a2f" stop-opacity=".035"/><stop offset=".85" stop-color="#ff7a2f" stop-opacity=".008"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
 </defs>
-<rect width="640" height="214" fill="url(#rs-sky)"/>
-<path d="M0 214V203c40-6 80-10 120-8s70 8 110 7 60-6 90-6 70 6 110 5 80-9 120-7 60 4 90 6v14z" fill="#171310"/>
-<rect y="214" width="640" height="186" fill="url(#rs-ground)"/>
-<rect y="140" width="640" height="150" fill="url(#rs-glow)"/>
-<path d="M310 214h20l250 186H60z" fill="url(#rs-road)"/>
-<path d="M311 214 72 400M329 214l239 186" stroke="#3e352e" stroke-width="2"/>
-<path d="M320 222v8M320 244v14M320 276v22M320 322v34M320 380v20" stroke="#6a5c50" stroke-width="4" stroke-linecap="round"/>
+<rect width="640" height="400" fill="url(#rs-sky)"/>
+<path d="M0 204C80 196 160 193 230 199S300 208 320 208 420 196 500 197 600 203 640 201V400H0z" fill="url(#rs-ground)"/>
+<rect y="120" width="640" height="180" fill="url(#rs-glow)"/>
+<path d="M313 208h14l253 192H60z" fill="url(#rs-road)"/>
+<path d="M313 208 72 400M327 208l241 192" stroke="#3e352e" stroke-width="2"/>
+<path d="M320 216v8M320 238v14M320 270v22M320 316v34M320 376v24" stroke="#6a5c50" stroke-width="4" stroke-linecap="round"/>
 <g>
 <path d="M150 214v-48" stroke="#5a4e44" stroke-width="4"/>
 <circle cx="150" cy="140" r="30" fill="#f3f4f8"/><circle cx="150" cy="140" r="30" fill="none" stroke="#e5484d" stroke-width="8"/>
