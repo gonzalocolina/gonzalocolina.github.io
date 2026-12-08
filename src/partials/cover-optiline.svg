@@ -5,23 +5,23 @@
 <rect width="640" height="400" fill="url(#op-bg)"/>
 <g stroke="#3b332d" stroke-width="2" fill="none">
 <path d="M320 70 170 170M320 70v100M320 70l150 100"/>
-<path d="M170 170 110 270M170 170v100M170 170l60 100"/>
-<path d="M320 170l-40 100M320 170l40 100"/>
-<path d="M110 270 85 345M110 270l25 75M230 270l-20 75M230 270l20 75M360 270l-20 75M360 270l20 75"/>
+<path d="M170 170 100 270M170 170v100M170 170l60 100"/>
+<path d="M320 170l-20 100M320 170l40 100"/>
+<path d="M100 270 80 345M100 270l20 75M230 270l-20 75M360 270l-20 75M360 270l20 75"/>
 </g>
 <g stroke="#40372f" stroke-width="2" fill="none" stroke-dasharray="5 6">
-<path d="M470 170l-30 100M470 170l50 100M280 270l-15 75"/>
+<path d="M470 170l-30 100M470 170l50 100M300 270v75"/>
 </g>
 <g stroke="#ff7a2f" stroke-width="3.5" fill="none" stroke-linecap="round">
 <path d="M320 70 170 170l60 100 20 75"/>
 </g>
 <g fill="#211c19" stroke="#5a4e44" stroke-width="2">
 <circle cx="320" cy="170" r="12"/><circle cx="470" cy="170" r="12"/>
-<circle cx="110" cy="270" r="10"/><circle cx="170" cy="270" r="10"/><circle cx="280" cy="270" r="10"/><circle cx="360" cy="270" r="10"/>
-<circle cx="85" cy="345" r="8"/><circle cx="135" cy="345" r="8"/><circle cx="210" cy="345" r="8"/><circle cx="340" cy="345" r="8"/><circle cx="380" cy="345" r="8"/>
+<circle cx="100" cy="270" r="10"/><circle cx="170" cy="270" r="10"/><circle cx="300" cy="270" r="10"/><circle cx="360" cy="270" r="10"/>
+<circle cx="80" cy="345" r="8"/><circle cx="120" cy="345" r="8"/><circle cx="210" cy="345" r="8"/><circle cx="340" cy="345" r="8"/><circle cx="380" cy="345" r="8"/>
 </g>
-<g fill="none" stroke="#40372f" stroke-width="2" stroke-dasharray="4 4">
-<circle cx="440" cy="270" r="10"/><circle cx="520" cy="270" r="10"/><circle cx="265" cy="345" r="8"/>
+<g fill="#151210" stroke="#40372f" stroke-width="2" stroke-dasharray="4 4">
+<circle cx="440" cy="270" r="10"/><circle cx="520" cy="270" r="10"/><circle cx="300" cy="345" r="8"/>
 </g>
 <g fill="#ff7a2f">
 <circle cx="320" cy="70" r="15"/><circle cx="170" cy="170" r="12"/><circle cx="230" cy="270" r="10"/><circle cx="250" cy="345" r="8"/>
