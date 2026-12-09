@@ -65,7 +65,7 @@
         <ul>
           <li><strong>Un archivo HTML por herramienta, sin compilación.</strong> Funciona abriéndolo en el navegador, sin servidor ni base de datos. Es lo que mejor encaja con los ordenadores de un centro educativo.</li>
           <li><strong>Mapa real.</strong> Leaflet con las provincias romanas en GeoJSON de <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
-          <li><strong>Vecindad calculada, no escrita a mano.</strong> Turf.js (<code>booleanIntersects</code>) decide qué provincias limitan. Las rutas marítimas se dibujan como curvas y se comprueba que no atraviesen tierra.</li>
+          <li><strong>Vecindad calculada, no escrita a mano.</strong> Turf.js calcula qué provincias limitan entre sí a partir de sus fronteras. Las rutas marítimas se dibujan como curvas y se comprueba que no atraviesen tierra.</li>
           <li><strong>Preguntas en JSON validadas al cargar.</strong> Se comprueba el formato, los campos obligatorios y los identificadores repetidos. El editor permite crear, duplicar y validar bancos sin tocar JSON; el de ejemplo tiene 249 preguntas sobre Roma.</li>
           <li><strong>Partidas que duran varias clases.</strong> La partida se guarda en un archivo y se retoma en la siguiente sesión. El docente puede ajustar las tropas de cualquier provincia.</li>
           <li><strong>Pensado para proyector, ordenador y móvil.</strong> En pantallas estrechas el panel de juego pasa abajo. Se publica en GitHub Pages con GitHub Actions.</li>

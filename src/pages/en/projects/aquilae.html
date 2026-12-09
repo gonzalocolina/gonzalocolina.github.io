@@ -65,7 +65,7 @@
         <ul>
           <li><strong>One HTML file per tool, no build step.</strong> It works by opening it in a browser, with no server or database. That fits school computers best.</li>
           <li><strong>A real map.</strong> Leaflet with the Roman provinces as GeoJSON from <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
-          <li><strong>Computed, not hand-written, adjacency.</strong> Turf.js (<code>booleanIntersects</code>) decides which provinces share a border. Sea routes are drawn as curves and checked so they never cross land.</li>
+          <li><strong>Computed, not hand-written, adjacency.</strong> Turf.js works out which provinces share a border from their outlines. Sea routes are drawn as curves and checked so they never cross land.</li>
           <li><strong>JSON question banks validated on load.</strong> Format, required fields and duplicate IDs are checked. The editor creates, duplicates and validates banks without touching JSON; the sample bank has 249 questions about Rome.</li>
           <li><strong>Games that span several lessons.</strong> A game is saved to a file and resumed in the next session. The teacher can adjust the troops of any province.</li>
           <li><strong>Built for projectors, desktops and phones.</strong> On narrow screens the game panel moves to the bottom. It is deployed to GitHub Pages with GitHub Actions.</li>

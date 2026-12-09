@@ -61,17 +61,17 @@
 
       <section id="enfoque">
         <h2>Arquitectura</h2>
-        <ol class="flow" aria-label="Arquitectura de la app">
-          <li><span class="step"><b>Interfaz</b><small>Jetpack Compose · Material 3</small></span></li>
-          <li><span class="step"><b>ViewModels</b><small>MVVM · Hilt</small></span></li>
-          <li><span class="step"><b>Repositorios</b><small>datos locales y remotos</small></span></li>
-          <li><span class="step step--accent"><b>Firebase</b><small>Auth · Firestore en tiempo real</small></span></li>
+        <ol class="pipeline" aria-label="Capas de la app">
+          <li><span>01</span><b>Pantallas</b><p>Lo que ve el usuario, hecho con Jetpack Compose.</p></li>
+          <li><span>02</span><b>ViewModels</b><p>Guardan el estado de cada pantalla y responden a lo que hace el usuario.</p></li>
+          <li><span>03</span><b>Repositorios</b><p>Deciden si los datos salen del móvil o de la nube.</p></li>
+          <li class="is-accent"><span>04</span><b>Firebase</b><p>Cuentas de usuario y partidas sincronizadas en tiempo real.</p></li>
         </ol>
         <ul>
-          <li><strong>Multijugador con listeners de Firestore.</strong> Las partidas se sincronizan en tiempo real entre dispositivos sin un servidor propio.</li>
-          <li><strong>MVVM con Hilt:</strong> la interfaz habla con ViewModels, y estos con repositorios inyectados.</li>
-          <li><strong>Crashlytics</strong> para registrar los fallos en los dispositivos de los usuarios.</li>
-          <li><strong>OpenStreetMap</strong> para los mapas.</li>
+          <li><strong>Multijugador sin servidor propio.</strong> Cada móvil escucha los cambios de la partida en Firebase, así que todos ven lo mismo al instante sin tener que mantener un servidor.</li>
+          <li><strong>Capas bien separadas.</strong> Cada pantalla solo habla con su ViewModel, y este con los repositorios. Así se puede cambiar de dónde vienen los datos sin tocar la interfaz.</li>
+          <li><strong>Fallos a la vista.</strong> Los errores que ocurren en los móviles de los usuarios llegan a un panel, para poder corregirlos aunque nadie los reporte.</li>
+          <li><strong>Mapas abiertos.</strong> Los mapas usan OpenStreetMap.</li>
         </ul>
       </section>
 

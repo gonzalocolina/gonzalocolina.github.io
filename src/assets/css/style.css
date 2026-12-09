@@ -2330,6 +2330,74 @@ caption {
   }
 }
 
+/* cadena de pasos con texto: en escritorio en fila, en móvil en columna */
+.pipeline {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 2rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+.pipeline li {
+  position: relative;
+  margin: 0;
+  padding: 0.8rem 0.9rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  line-height: 1.35;
+}
+.prose .pipeline li + li {
+  margin-top: 0;
+}
+.pipeline li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: -1.4rem;
+  transform: translateY(-50%);
+  color: var(--faint);
+}
+.pipeline span {
+  display: block;
+  font: 600 0.7rem/1 var(--mono);
+  color: var(--faint);
+}
+.pipeline b {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.pipeline p {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pipeline .is-accent {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.pipeline .is-accent span {
+  color: var(--accent-ink);
+}
+@media (max-width: 44rem) {
+  .pipeline {
+    grid-auto-flow: row;
+    max-width: 24rem;
+  }
+  .pipeline li:not(:last-child)::after {
+    content: "↓";
+    top: auto;
+    right: auto;
+    bottom: -1.55rem;
+    left: 1.1rem;
+    transform: none;
+  }
+}
+
 /* mapa del sistema: cajas que se hablan en los dos sentidos; en móvil se apila */
 .sysmap {
   display: grid;

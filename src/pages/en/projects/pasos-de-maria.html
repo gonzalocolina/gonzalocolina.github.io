@@ -61,17 +61,17 @@
 
       <section id="architecture">
         <h2>Architecture</h2>
-        <ol class="flow" aria-label="App architecture">
-          <li><span class="step"><b>UI</b><small>Jetpack Compose · Material 3</small></span></li>
-          <li><span class="step"><b>ViewModels</b><small>MVVM · Hilt</small></span></li>
-          <li><span class="step"><b>Repositories</b><small>local and remote data</small></span></li>
-          <li><span class="step step--accent"><b>Firebase</b><small>Auth · real-time Firestore</small></span></li>
+        <ol class="pipeline" aria-label="App layers">
+          <li><span>01</span><b>Screens</b><p>What the user sees, built with Jetpack Compose.</p></li>
+          <li><span>02</span><b>ViewModels</b><p>Hold each screen’s state and react to what the user does.</p></li>
+          <li><span>03</span><b>Repositories</b><p>Decide whether data comes from the phone or the cloud.</p></li>
+          <li class="is-accent"><span>04</span><b>Firebase</b><p>User accounts and games synced in real time.</p></li>
         </ol>
         <ul>
-          <li><strong>Multiplayer with Firestore listeners.</strong> Games sync in real time across devices without a custom server.</li>
-          <li><strong>MVVM with Hilt:</strong> the UI talks to ViewModels, which talk to injected repositories.</li>
-          <li><strong>Crashlytics</strong> to record crashes on users’ devices.</li>
-          <li><strong>OpenStreetMap</strong> for maps.</li>
+          <li><strong>Multiplayer without a server of our own.</strong> Each phone listens for changes to the game in Firebase, so everyone sees the same thing instantly with no server to maintain.</li>
+          <li><strong>Cleanly separated layers.</strong> Each screen only talks to its ViewModel, and that only to the repositories, so where the data comes from can change without touching the UI.</li>
+          <li><strong>Crashes in sight.</strong> Errors on users’ phones reach a dashboard, so they can be fixed even if nobody reports them.</li>
+          <li><strong>Open maps.</strong> The maps use OpenStreetMap.</li>
         </ul>
       </section>
 

@@ -2,7 +2,7 @@
 {
   "id": "optiline",
   "title": "Optiline: motor de ajedrez con red neuronal",
-  "description": "Optiline y el motor NSCE: un motor de ajedrez UCI en C++20 con evaluación NNUE en int16 (~3100 Elo frente a Stockfish 18), entrenado en GPU y compilado también a WebAssembly.",
+  "description": "Optiline: un motor de ajedrez escrito desde cero en C++ que combina búsqueda clásica con una red neuronal, juega a unos 3100 Elo frente a Stockfish 18 y funciona también en el navegador.",
   "bodyClass": "case"
 }
 ---
@@ -11,10 +11,10 @@
     <a class="crumb" href="@home#proyectos">← Proyectos</a>
     <span class="eyebrow">Motor de ajedrez · C++20 · NNUE · WebAssembly</span>
     <h1>Optiline</h1>
-    <p class="lead">Optiline es el proyecto alrededor de <strong>NSCE</strong> (<em>Neural Search Chess Engine</em>), un motor de ajedrez UCI escrito en C++20 desde cero para funcionar bien en un portátil normal. Combina búsqueda alfa-beta moderna con una red neuronal cuantizada a 16 bits y juega a unos <strong>3100 Elo</strong> en la escala de Stockfish 18 a 100 ms por jugada.</p>
+    <p class="lead">Un motor de ajedrez que escribí desde cero en C++ para que jugara fuerte en un portátil normal. Combina la búsqueda de los motores modernos con una pequeña <strong>red neuronal</strong> que valora cada posición, y juega a unos <strong>3100 Elo</strong> frente a Stockfish 18 con 100 ms por jugada. Se puede jugar contra él aquí mismo, en el navegador.</p>
     <dl class="facts">
-      <div><dt>Mi papel</dt><dd>Autor completo: motor C++, entrenamiento NNUE, scripts de medida y versión web</dd></div>
-      <div><dt>Tecnologías</dt><dd>C++20, AVX2, WebAssembly (SIMD128), Python, NumPy, bullet (ROCm/CUDA), fastchess</dd></div>
+      <div><dt>Mi papel</dt><dd>Proyecto personal: motor, entrenamiento de la red, pruebas y versión web</dd></div>
+      <div><dt>Tecnologías</dt><dd>C++20, WebAssembly, Python, NumPy, bullet, fastchess</dd></div>
       <div><dt>Estado</dt><dd>v0.12.0 publicada (Linux y Windows); v0.13 en desarrollo</dd></div>
       <div><dt>Licencia</dt><dd>GPL-3.0</dd></div>
     </dl>
@@ -27,9 +27,9 @@
 
   <div class="wrap case-media">
     <figure class="media-panel chart">
-      <span class="eyebrow">Escalera contra Stockfish 18 · 200 partidas por nivel · 100 ms/jugada</span>
+      <span class="eyebrow">Contra Stockfish 18 · 200 partidas por nivel · 100 ms por jugada</span>
       {{> chart-ladder-es}}
-      <figcaption>Diferencia de Elo de Optiline (v0.12.0, red <code>simple1024</code>) frente a Stockfish 18 limitado a cada nivel de <code>UCI_Elo</code>, con intervalo de confianza al 95 %. Frente a Stockfish sin límite (100 partidas) pierde por −323 ± 64 (1 victoria, 25 tablas y 74 derrotas).</figcaption>
+      <figcaption>Ventaja o desventaja de Optiline, en Elo, frente a Stockfish 18 limitado a distintos niveles, con su margen de error. Contra Stockfish sin límites todavía pierde con claridad: 1 victoria, 25 tablas y 74 derrotas en 100 partidas.</figcaption>
     </figure>
   </div>
 
@@ -49,54 +49,54 @@
     <div class="prose">
       <section id="origen">
         <h2>Qué es y por qué lo hice</h2>
-        <p>Empecé el proyecto con una pregunta bastante sencilla: hasta dónde podía llevar un motor de ajedrez escrito desde cero en C++20 sin depender de granjas de servidores, entrenando y midiendo todo en un ordenador normal. En el repositorio conviven dos nombres: <strong>Optiline</strong> es el proyecto completo (el laboratorio de experimentos, los scripts de entrenamiento y la interfaz web) y <strong>NSCE</strong> es el binario del motor que responde al protocolo UCI.</p>
-        <p>Al principio quería probar si modelos pequeños podían guiar también la búsqueda, no solo evaluar la posición: añadí una red de política para ordenar jugadas y un pequeño controlador para ajustar las reducciones de profundidad. Con el tiempo, las partidas reales demostraron que la ordenación clásica y unas heurísticas bien ajustadas rendían mejor que esos dos módulos, así que quedaron desactivados en la configuración principal y el grueso del proyecto pasó a centrarse en afinar la búsqueda en C++, diseñar redes NNUE rápidas y no dar por buena ninguna mejora sin medirla en partidas completas.</p>
-        <p>Esa costumbre de medirlo todo acabó dejando más de 110 carpetas en <code>experiments/</code>, cada una con la versión exacta del binario, el libro de aperturas y el informe con el resultado.</p>
+        <p>Empecé con una pregunta sencilla: ¿hasta dónde puede llegar un motor de ajedrez hecho desde cero si todo, entrenarlo y probarlo, se hace en un ordenador normal? En el repositorio verás dos nombres: Optiline es el proyecto completo, con los experimentos, el entrenamiento y la versión web, y NSCE es el programa del motor en sí.</p>
+        <p>Al principio quería que las redes neuronales no solo valoraran posiciones, sino que también ayudaran a decidir qué jugadas mirar primero. Las partidas demostraron que las técnicas clásicas bien ajustadas lo hacían mejor, así que aparqué esa idea y me centré en tres cosas: una búsqueda rápida, una red que valorara bien sin ser lenta y no dar por buena ninguna mejora sin comprobarla en partidas completas.</p>
+        <p>Esa costumbre dejó más de 110 experimentos guardados, cada uno con la versión exacta del motor y su resultado.</p>
       </section>
 
       <section id="motor">
         <h2>Cómo funciona el motor</h2>
-        <p>Por dentro, NSCE sigue la estructura clásica de un motor moderno con bitboards, generación legal de movimientos, tabla de transposiciones (con caché de la evaluación estática), intercambio estático (SEE) y soporte multihilo mediante Lazy-SMP. La búsqueda es PVS (<em>Principal Variation Search</em>) con ventanas de aspiración, profundización iterativa y las podas y reducciones habituales: LMR, movimiento nulo, futilidad, <em>razoring</em>, ProbCut, LMP, poda por SEE y extensiones singulares. Para ordenar las jugadas combina la jugada de la tabla de transposiciones, capturas filtradas por SEE, <em>killers</em>, contramovimientos e historial (de capturas, de continuación y un historial de jugadas tranquilas indexado por casillas amenazadas). Todas estas técnicas tienen su propio interruptor en UCI para poder aislarlas y comprobar cuánto aporta cada una.</p>
-        <p>La evaluación actual (<code>nsceper1_simple1024_test80</code>, 1,6 MB) usa una red NNUE de doble perspectiva <code>(768→1024)×2</code> con activación SCReLU al cuadrado y 8 salidas según el material que queda en el tablero. Los acumuladores se actualizan de forma incremental en <code>int16</code> con kernels AVX2 escritos a mano. El truco que hizo viable esta red fue acotar los pesos durante el entrenamiento para calcular la activación al cuadrado directamente en 16 bits sin tener que ampliar a enteros de 64 bits, reduciendo el coste de evaluar una posición a unas decenas de nanosegundos. Con esta red, los términos clásicos de evaluación (<code>UseExtras</code>) se desactivan por completo.</p>
+        <p>Un motor de ajedrez hace dos cosas: <strong>buscar</strong>, es decir, explorar millones de jugadas posibles por delante, y <strong>valorar</strong>, es decir, decidir quién va mejor en cada posición que encuentra.</p>
+        <p>La búsqueda sigue el esquema de los motores modernos: mira primero las jugadas más prometedoras y abandona pronto las que no llevan a nada, así que con el mismo tiempo llega mucho más lejos. Cada una de esas técnicas se puede activar y desactivar por separado, para medir cuánto aporta de verdad.</p>
+        <p>La valoración la hace una red neuronal de tipo NNUE, el mismo enfoque que usan los motores más fuertes. Su gracia es que, cuando se mueve una pieza, solo recalcula lo que ha cambiado y no la posición entera. La ajusté para que todos sus cálculos cupieran en números pequeños, y gracias a eso valorar una posición le cuesta unas pocas decenas de nanosegundos.</p>
       </section>
 
       <section id="entrenamiento">
         <h2>De 2400 a 3100 Elo</h2>
-        <p>El motor no nació jugando a 3100. La primera línea estable usaba una red mucho más pequeña (<code>768→128→1</code>) entrenada en CPU con Python y NumPy sobre partidas propias y hojas de búsqueda, validando que el cálculo cuantizado en C++ clavase la referencia en coma flotante. Aquella versión rondaba los <strong>2400 Elo</strong> en la escalera de Stockfish 18 (+208 ± 54 frente al nivel 2200), y ahí se estancó.</p>
-        <p>Antes de dar con la fórmula actual probé arquitecturas más complejas: redes <code>KAT</code> con 32 cubetas de rey o una red <code>HL</code> con capa oculta intermedia (<code>(768→512)×2 → 32 → 1</code>). Aunque el error de entrenamiento bajaba, en partidas reales perdían Elo frente a opciones más simples porque evaluar cada nodo salía demasiado caro y el motor perdía casi la mitad de la velocidad de búsqueda.</p>
-        <p>El salto de ~700 Elo llegó al cambiar dos cosas a la vez: simplificar la topología a <code>simple1024</code> —más ancha pero muy barata de evaluar en AVX2— y entrenar con <strong>bullet</strong> en GPU usando 8000 millones de posiciones filtradas de los binpacks públicos de Stockfish (<code>linrock/test80-2024</code>). El entrenamiento final duró 14 horas en una Radeon 680M integrada bajo ROCm. Al enfrentarla a la vieja <code>768×128</code> en un SPRT a 8+0,08 s, la nueva red ganó por <strong>293 victorias, 1 tablas y 0 derrotas</strong> (revisé a mano las 12 partidas adjudicadas con Stockfish 18 a profundidad 20 para confirmar que todas estaban ganadas de verdad, con ventajas mínimas de +8,4 peones o mate forzado).</p>
+        <p>La primera versión estable usaba una red mucho más pequeña, entrenada con partidas que jugaba el propio motor. Llegó a unos <strong>2400 Elo</strong> y ahí se estancó.</p>
+        <p>Probé redes más complejas y, aunque en el entrenamiento parecían mejores, en partidas reales perdían: eran tan lentas que el motor solo alcanzaba a mirar la mitad de jugadas.</p>
+        <p>El salto de unos 700 Elo llegó al cambiar dos cosas a la vez: una red más ancha pero muy sencilla y rápida, y muchísimos más datos para entrenarla, unos 8000 millones de posiciones sacadas de las partidas públicas de Stockfish. Frente a la versión anterior ganó <strong>293 partidas, empató 1 y no perdió ninguna</strong>. Revisé a mano las que se dieron por terminadas antes de tiempo para confirmar que de verdad estaban ganadas.</p>
       </section>
 
       <section id="resultados">
         <h2>Qué dicen los números</h2>
-        <p>El gráfico de arriba resume las partidas de la v0.12.0 contra Stockfish 18 limitado a distintos niveles, a 100 ms por jugada, con un hilo y aperturas equilibradas alternando colores. Optiline supera con claridad los niveles 2600 y 2900 y queda muy cerca del máximo configurable de <code>UCI_Elo</code> (3190, donde cede −40 ± 37). Ajustando los dos escalones más cercanos sale una fuerza aproximada de <strong>3100 ± 35 Elo</strong> en esa escala (entre 3025 y 3150).</p>
-        <p>Conviene no confundir esa cifra con un rating FIDE ni CCRL: <code>UCI_Elo</code> está calibrado a ritmos más lentos y aquí sirve como regla fija para medir si el motor progresa de una versión a otra. Frente a Stockfish 18 sin limitar a 100 ms por jugada todavía está lejos (−323 ± 64 en 100 partidas), aunque al menos ya arranca tablas y alguna victoria donde la red anterior acababa 0-1-99.</p>
-        <p>Después de publicar la v0.12.0 seguí trabajando en la rama <code>v0.13-dev</code>. Como la red nueva evalúa distinto y busca unas 1,8 veces más rápido que la antigua red HL, volví a ajustar 48 constantes de la búsqueda mediante SPSA sobre 28 000 partidas a 32 000 nodos por jugada. Mover las doce constantes que más señal mostraron sumó otros <strong>+13,9 ± 5,7 Elo</strong> a 50 000 nodos y <strong>+7,0 ± 3,7 Elo</strong> a 100 ms (4098 partidas), junto con el historial por casillas amenazadas.</p>
+        <p>El gráfico de arriba resume las partidas contra Stockfish 18 limitado a distintos niveles, con 100 ms por jugada y aperturas equilibradas. Optiline gana con claridad a los niveles 2600 y 2900 y queda casi empatado con el nivel más alto que permite Stockfish (3190). De ahí sale una fuerza aproximada de <strong>3100 Elo</strong>.</p>
+        <p>Eso sí, no es un Elo FIDE ni se puede comparar con el de un jugador humano: es una regla fija para comprobar si el motor mejora de una versión a otra. Contra Stockfish sin límites sigue estando lejos, aunque ya le saca tablas y alguna victoria, cuando la red anterior lo perdía prácticamente todo.</p>
+        <p>Ahora trabajo en la siguiente versión. Como la red nueva cambió la forma de jugar del motor, volví a ajustar automáticamente decenas de parámetros de la búsqueda a base de miles de partidas, y eso ya suma unos 7 Elo más.</p>
       </section>
 
       <section id="navegador">
         <h2>En el navegador</h2>
-        <p>La página <a href="@play">Jugar</a> ejecuta exactamente el mismo motor C++20 y la misma red <code>simple1024</code> compilados a WebAssembly con Emscripten. Corre dentro de un Web Worker y en un único hilo, porque GitHub Pages no permite enviar las cabeceras necesarias para habilitar hilos compartidos en WebAssembly.</p>
-        <p>En una primera prueba, la compilación escalar en WebAssembly resultó inutilizable por lentitud: 98 376 nodos/s en Node 24 (V8) frente a 1 437 732 en nativo con AVX2, es decir, 14,6 veces más lenta (una pérdida estimada de −311 ± 51 Elo). Para resolverlo escribí versiones equivalentes en <strong>SIMD128</strong> de los kernels NNUE. Con eso la velocidad sube a <strong>917 527 nodos/s</strong> (solo 1,57 veces más lenta que AVX2) y la búsqueda recorre exactamente los mismos 966 156 nodos en el benchmark.</p>
-        <p>Para ver cuánto pesa esa diferencia de 1,57× en fuerza real, enfrenté el motor nativo contra sí mismo dándole la misma desventaja de tiempo (100 ms frente a 64 ms en 1600 partidas): el lado lento pierde <strong>−40 ± 7 Elo</strong>.</p>
+        <p>La página <a href="@play">Jugar</a> usa el mismo motor y la misma red, compilados a WebAssembly para que funcionen dentro del navegador sin instalar nada.</p>
+        <p>La primera versión web era unas 15 veces más lenta que la de escritorio, demasiado para jugar bien. Reescribí las partes que calculan la red para aprovechar las instrucciones vectoriales del navegador, y la diferencia bajó a 1,6 veces. Para saber cuánto pesa eso en el tablero, enfrenté al motor contra sí mismo dando a un lado menos tiempo en esa misma proporción: pierde unos <strong>40 Elo</strong>. Es decir, la versión web juega solo un poco peor que la de escritorio.</p>
       </section>
 
       <section id="aprendizajes">
         <h2>Tropiezos y aprendizajes</h2>
-        <p>Buena parte del tiempo se fue en descubrir cuándo mis propias herramientas me estaban dando lecturas falsas:</p>
+        <p>Buena parte del tiempo se fue en descubrir cuándo mis propias herramientas me estaban engañando:</p>
         <ul>
-          <li><strong>Las partidas cortas no sirven para medir Elo.</strong> Al principio cortaba las pruebas de ablación a los 60 plies (30 jugadas por bando) y cerca del 90 % acababan en tablas adjudicadas; era casi ruido. Otro runner antiguo cortaba en 120 plies y contaba las inacabadas como tablas, haciendo que la red <code>768×128</code> pareciera estar solo +38 Elo por encima de SF 2200 cuando en partidas completas la ventaja real era de +208.</li>
-          <li><strong>Menos error de validación no equivale a más fuerza.</strong> Varias veces elegí checkpoints con mejor pérdida en validación que luego perdían Elo en el tablero, bien por sobreajustar posiciones tranquilas o porque una arquitectura más pesada frenaba demasiado la búsqueda. La pérdida solo sirve para descartar redes rotas; decide <code>fastchess</code>.</li>
-          <li><strong>Fallos en los propios scripts de control.</strong> Al promocionar <code>simple1024</code> descubrí que <code>fastchess_match.py</code> no estaba leyendo bien la línea final de decisión (<code>LLR</code> / <code>H1 was accepted</code>) y guardaba los JSON como no concluyentes, y que <code>promotion_gate.py</code> tenía invertida la convención de candidato frente a fastchess (esperaba <code>H1</code> para el motor B cuando fastchess lo da para el A). Tuve que aplicar aquella promoción a mano y corregir los tests después.</li>
+          <li><strong>Las partidas cortas no miden nada.</strong> Al principio cortaba las partidas de prueba a la mitad y casi todas acababan en tablas, así que los resultados eran puro ruido. Con partidas completas, una red que parecía sacar 38 Elo a su rival le sacaba en realidad más de 200.</li>
+          <li><strong>Aprender mejor no es jugar mejor.</strong> Varias veces elegí la red que mejores números daba en el entrenamiento y luego perdía en el tablero. Ahora el entrenamiento solo me sirve para descartar redes rotas; lo que decide son las partidas.</li>
+          <li><strong>Los fallos también estaban en mis scripts.</strong> Las herramientas que organizaban los enfrentamientos entre versiones leían mal el resultado final y daban por dudosas mejoras que estaban claras. Tuve que corregirlas y añadirles pruebas.</li>
         </ul>
       </section>
 
       <section id="siguiente">
         <h2>Siguientes pasos</h2>
         <ul>
-          <li>Mover el script de compilación a WebAssembly desde este portfolio al repositorio de Optiline para publicarlo con cada release.</li>
-          <li>Medir la fuerza real del build de navegador directamente en partidas en lugar de estimarla solo por desventaja de tiempo.</li>
-          <li>Seguir cerrando mejoras de búsqueda y entrenamiento para la versión v0.13.</li>
+          <li>Publicar la versión web junto con cada nueva versión del motor.</li>
+          <li>Medir la fuerza de la versión web con partidas reales, no solo estimarla.</li>
+          <li>Cerrar las mejoras de búsqueda y entrenamiento de la versión 0.13.</li>
         </ul>
       </section>
     </div>

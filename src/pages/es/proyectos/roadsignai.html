@@ -2,7 +2,7 @@
 {
   "id": "roadsignai",
   "title": "RoadSignAI: detector de señales de tráfico",
-  "description": "Caso de estudio de RoadSignAI: detector de 40 señales con los códigos DGT 2025 para vídeo de salpicadero, con un lector de límites de velocidad y seguimiento entre fotogramas. mAP50 0,90 en los test de GTSDB y de carreteras españolas.",
+  "description": "Caso de estudio de RoadSignAI: un detector que reconoce 40 señales de tráfico españolas con sus códigos DGT 2025 en vídeo de salpicadero, lee los límites de velocidad y sigue cada señal mientras está a la vista.",
   "bodyClass": "case"
 }
 ---
@@ -11,12 +11,11 @@
     <a class="crumb" href="@home#proyectos">← Proyectos</a>
     <span class="eyebrow">Visión por computador · YOLO · PyTorch</span>
     <h1>RoadSignAI</h1>
-    <p class="lead">Un detector de señales de tráfico que, a partir de vídeo de una cámara de salpicadero, dibuja cada señal con su código del <strong>catálogo DGT 2025</strong>, su nombre en español y su confianza, y la sigue entre fotogramas. Un segundo modelo relee el número de los límites de velocidad.</p>
+    <p class="lead">Un detector de señales de tráfico españolas. A partir del vídeo de una cámara de coche, marca cada señal con su <strong>código oficial de la DGT</strong> (catálogo de 2025) y su nombre, y la sigue mientras está a la vista. Un segundo modelo se encarga de leer bien el número de los límites de velocidad.</p>
     <dl class="facts">
-      <div><dt>Mi papel</dt><dd>Autor: datos, entrenamiento, evaluación y vídeo de demostración</dd></div>
-      <div><dt>Tecnologías</dt><dd>Python, PyTorch, Ultralytics (YOLO11, YOLO26), MobileNetV3, BoT-SORT, ONNX</dd></div>
-      <div><dt>Hardware</dt><dd>NVIDIA GTX 1650 de portátil (4 GB) y GPU integrada AMD Radeon 680M con ROCm</dd></div>
-      <div><dt>Licencia</dt><dd>AGPL-3.0. Los pesos entrenados con el dataset DFG son solo para uso no comercial</dd></div>
+      <div><dt>Mi papel</dt><dd>Proyecto personal: datos, entrenamiento, evaluación y vídeo de demostración</dd></div>
+      <div><dt>Tecnologías</dt><dd>Python, PyTorch, YOLO11, MobileNetV3, BoT-SORT, ONNX</dd></div>
+      <div><dt>Licencia</dt><dd>AGPL-3.0. Los modelos entrenados con el conjunto esloveno DFG son solo para uso no comercial</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--primary" href="https://github.com/gonzalocolina/RoadSignAI">Código en GitHub</a>
@@ -24,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video roadsignai | Dos tramos de autovía al atardecer procesados a unos 17 FPS en la GPU integrada Radeon 680M: cada señal con su código DGT y su confianza, estable entre fotogramas.}}
+    {{video roadsignai | Dos tramos de autovía al atardecer: cada señal aparece con su código DGT y la seguridad del modelo, y la etiqueta se mantiene estable mientras la señal está a la vista.}}
   </div>
 
   <div class="wrap case-body">
@@ -32,7 +31,7 @@
       <p>En esta página</p>
       <ol>
         <li><a href="#problema">Problema</a></li>
-        <li><a href="#enfoque">Enfoque</a></li>
+        <li><a href="#enfoque">Cómo funciona</a></li>
         <li><a href="#resultados">Resultados</a></li>
         <li><a href="#v1">La primera versión</a></li>
         <li><a href="#fallos">Limitaciones</a></li>
@@ -42,27 +41,25 @@
     <div class="prose">
       <section id="problema">
         <h2>Problema</h2>
-        <p>Detectar señales españolas con sus códigos actuales tiene tres dificultades. Casi todos los datasets públicos usan códigos alemanes (GTSDB, GTSRB), eslovenos (DFG) o una única etiqueta genérica, y no hay uno grande y abierto con el catálogo de la DGT. El catálogo cambió en 2025: por ejemplo, la prohibición de adelantar pasó de R-302 a R-305. Y las señales suelen ser objetos pequeños, lo que castiga a los modelos ligeros.</p>
-        <p>Además quería que todo, del entrenamiento a la inferencia, cupiera en una GPU de portátil de 4 GB o en una gráfica integrada. No es un sistema de ayuda a la conducción: es una herramienta de análisis de vídeo, y el README lo dice.</p>
+        <p>Quería un detector que reconociera las señales españolas con sus códigos actuales, y me encontré con tres obstáculos. No hay un conjunto de imágenes grande y abierto con señales españolas: casi todos son alemanes o eslovenos, o meten todas las señales bajo una misma etiqueta. El catálogo de la DGT cambió en 2025, así que incluso los códigos que circulan por ahí están anticuados (la prohibición de adelantar, por ejemplo, pasó de R-302 a R-305). Y las señales suelen ocupar muy poco en la imagen, justo lo que peor llevan los modelos ligeros.</p>
+        <p>Además me puse una condición: que todo, entrenar y ejecutar, funcionara en un portátil. No es un sistema de ayuda a la conducción, sino una herramienta para analizar vídeo.</p>
       </section>
 
       <section id="enfoque">
-        <h2>Enfoque</h2>
-        <ol class="flow" aria-label="Proceso de RoadSignAI">
-          <li><span class="step"><b>Taxonomía DGT 2025</b><small>40 clases</small></span></li>
-          <li><span class="step"><b>Datos reales y sintéticos</b><small>GTSDB · UAH · DFG · SVG</small></span></li>
-          <li><span class="step step--accent"><b>Detector</b><small>YOLO11s · 640</small></span></li>
-          <li><span class="step"><b>Lector de velocidad</b><small>MobileNetV3 · 96 px</small></span></li>
-          <li><span class="step"><b>Seguimiento</b><small>BoT-SORT + voto</small></span></li>
-          <li><span class="step"><b>Exportación</b><small>ONNX</small></span></li>
+        <h2>Cómo funciona</h2>
+        <ol class="pipeline" aria-label="Qué pasa con cada fotograma">
+          <li><span>01</span><b>Vídeo</b><p>Cada fotograma de una cámara de salpicadero.</p></li>
+          <li class="is-accent"><span>02</span><b>Detector</b><p>Encuentra las señales y dice cuál es cada una entre 40 tipos.</p></li>
+          <li><span>03</span><b>Lector de límites</b><p>Vuelve a leer el número de las señales de velocidad.</p></li>
+          <li><span>04</span><b>Seguimiento</b><p>Sigue cada señal entre fotogramas para que la etiqueta no baile.</p></li>
         </ol>
         <ul>
-          <li><strong>Taxonomía propia.</strong> 40 señales frecuentes en España y compatibles con la Convención de Viena, con su código DGT 2025: límites de 20 a 120, prioridad, prohibiciones, peligros, obligaciones, fin de prohibición e indicación. No pretende cubrir el catálogo entero.</li>
-          <li><strong>Datos reales.</strong> GTSDB (Alemania) y fotos españolas de la Universidad de Alcalá, que etiqueté dentro del proyecto, mapeados a los códigos españoles. El dataset esloveno DFG suma 5254 imágenes más.</li>
-          <li><strong>Datos sintéticos.</strong> Un generador pega los pictogramas SVG oficiales del catálogo sobre fotos de carretera, con perspectiva, poste, sombras, desenfoque y tamaños realistas. Son el 61 % del conjunto base (1363 de 2222 imágenes) y cubren clases raras como el límite de 90.</li>
-          <li><strong>Sin fugas entre conjuntos.</strong> GTSDB se divide en bloques contiguos por nombre de archivo (train 0–499, val 500–599, test oficial 600–899), nunca al azar: dos fotogramas del mismo tramo de carretera no pueden acabar uno en train y otro en test.</li>
-          <li><strong>Un lector para los límites.</strong> El detector encontraba bien las señales R-301 pero confundía los números (80 con 60, 30 con 50): los números españoles son más redondos que los alemanes y las señales de obras tienen fondo amarillo. Un MobileNetV3-Small relee el número sobre el recorte de la imagen original, a resolución completa.</li>
-          <li><strong>Seguimiento con voto.</strong> BoT-SORT sigue cada señal y una votación ponderada por confianza a lo largo de su recorrido evita parpadeos y cambios bruscos de etiqueta.</li>
+          <li><strong>Qué señales reconoce.</strong> Elegí 40 señales habituales en España: límites de 20 a 120, prioridad, prohibiciones, peligros, obligaciones e indicaciones. No pretende cubrir todo el catálogo.</li>
+          <li><strong>Fotos reales.</strong> Partí de fotos de carreteras alemanas y de fotos españolas de la Universidad de Alcalá, que etiqueté para el proyecto, y les asigné los códigos españoles. Después sumé un conjunto esloveno con varios miles de imágenes más.</li>
+          <li><strong>Señales de mentira que ayudan de verdad.</strong> Algunas señales casi no aparecen en las fotos, como el límite de 90. Para cubrirlas, un generador coloca los dibujos oficiales del catálogo sobre fotos de carretera, con perspectiva, sombras y desenfoque. Más de la mitad de las imágenes de entrenamiento son de este tipo.</li>
+          <li><strong>Un examen limpio.</strong> Las fotos de un mismo tramo de carretera van siempre al mismo grupo, para que el modelo no se examine con imágenes casi idénticas a las que ya vio al entrenar.</li>
+          <li><strong>Un segundo modelo para los números.</strong> El detector encontraba bien las señales de velocidad, pero confundía el 80 con el 60 o el 30 con el 50: los números de las señales españolas son más redondeados que los alemanes. Un modelo pequeño vuelve a leer el número sobre un recorte nítido de la señal.</li>
+          <li><strong>Etiquetas estables.</strong> Cada señal se sigue de un fotograma a otro y su nombre se decide por votación, así no cambia de golpe ni parpadea.</li>
         </ul>
       </section>
 
@@ -70,67 +67,54 @@
         <h2>Resultados</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Modelo (YOLO11s · 640)</th><th class="num">Test GTSDB</th><th class="num">Test UAH España</th></tr></thead>
+            <thead><tr><th>Versión</th><th class="num">Fotos alemanas</th><th class="num">Fotos españolas</th></tr></thead>
             <tbody>
-              <tr><td>v1: 36 clases, solo GTSDB</td><td class="num">0,626</td><td class="num">0,298</td></tr>
-              <tr><td>+ UAH y sintéticos, 40 clases</td><td class="num">0,828</td><td class="num">0,740</td></tr>
-              <tr><td>+ DFG</td><td class="num">0,884</td><td class="num">0,795</td></tr>
-              <tr class="is-best"><td>+ lector de velocidad (el de la demo)</td><td class="num">0,897</td><td class="num">0,899</td></tr>
+              <tr><td>Primera versión, solo fotos alemanas</td><td class="num">0,63</td><td class="num">0,30</td></tr>
+              <tr><td>+ fotos españolas y sintéticas</td><td class="num">0,83</td><td class="num">0,74</td></tr>
+              <tr><td>+ fotos eslovenas</td><td class="num">0,88</td><td class="num">0,80</td></tr>
+              <tr class="is-best"><td>+ lector de límites (la de la demo)</td><td class="num">0,90</td><td class="num">0,90</td></tr>
             </tbody>
-            <caption>mAP50 en el test oficial de GTSDB (300 imágenes, 349 cajas) y en el test español de UAH (221 imágenes). Intervalos al 95 % por bootstrap en el repositorio: por ejemplo, 0,899 [0,859, 0,947] en UAH.</caption>
+            <caption>Precisión de detección (mAP50, de 0 a 1; más es mejor) en dos conjuntos de prueba que el modelo no vio al entrenar: uno alemán de 300 imágenes y otro español de 221.</caption>
           </table>
         </div>
         <ul>
-          <li><strong>Los datos españoles y sintéticos son lo que más suma.</strong> En carreteras españolas, el modelo v1 se quedaba en 0,30 de mAP50; con las fotos de UAH y los sintéticos sube a 0,74.</li>
-          <li><strong>El lector arregla los números.</strong> Con la misma caja, acierta el límite en el 94 % de las señales R-301 del test de UAH y en el 98 % de las de GTSDB, y sube el mAP50 de UAH en +0,10 [+0,08, +0,14] en una comparación pareada. Cuesta unos 6 ms por fotograma con algún límite a la vista.</li>
-          <li><strong>Cada mejora se mide pareada.</strong> Añadir DFG sube GTSDB en +0,061 [+0,021, +0,106]; en UAH la mejora es probable pero el intervalo roza el cero, y así se cuenta.</li>
+          <li><strong>Lo que más ayuda son los datos españoles.</strong> En carreteras españolas, la primera versión se quedaba en 0,30. Con las fotos españolas y las sintéticas sube a 0,74.</li>
+          <li><strong>El lector arregla los números.</strong> Acierta el límite en el 94 % de las señales de velocidad españolas y en el 98 % de las alemanas, y apenas añade unos milisegundos por fotograma.</li>
+          <li><strong>Cada mejora, comprobada.</strong> Comparé cada versión con la anterior sobre las mismas imágenes y con su margen de error. Cuando una mejora no está clara, como la de las fotos eslovenas en carreteras españolas, lo digo.</li>
         </ul>
       </section>
 
       <section id="v1">
         <h2>La primera versión</h2>
-        <p>La v1 comparaba cinco arquitecturas sobre GTSDB con 36 clases en la GTX 1650. Esas cifras describen esa comparativa, no el modelo de la demo.</p>
+        <p>La primera versión comparaba varios modelos de la familia YOLO, de distintos tamaños, solo con fotos alemanas. Aquella comparativa sirvió para elegir el modelo de partida; las cifras son de entonces, no del modelo de la demo.</p>
         <figure class="media-panel chart">
-          <span class="eyebrow">v1 · precisión frente a velocidad · test oficial GTSDB · 36 clases</span>
+          <span class="eyebrow">Primera versión · precisión frente a velocidad · fotos alemanas</span>
           {{> chart-roadsignai-es}}
-          <figcaption>YOLO11s a 640 px fue el mejor detector de una sola etapa, a 73 FPS en PyTorch FP32. Más capacidad ganó más que más resolución o que la arquitectura nueva YOLO26n.</figcaption>
+          <figcaption>YOLO11s fue el que mejor equilibró precisión y velocidad. Usar un modelo más grande ayudó más que subir la resolución de entrada o que pasar a la arquitectura más nueva.</figcaption>
         </figure>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Modelo</th><th class="num">mAP50</th><th class="num">mAP50-95</th><th class="num">AP pequeñas</th><th class="num">FPS</th><th class="num">Tamaño</th></tr></thead>
-            <tbody>
-              <tr><td>YOLO11n · 640</td><td class="num">0,417</td><td class="num">0,337</td><td class="num">0,331</td><td class="num">117</td><td class="num">5,2 MB</td></tr>
-              <tr class="is-best"><td>YOLO11s · 640</td><td class="num">0,626</td><td class="num">0,501</td><td class="num">0,493</td><td class="num">73</td><td class="num">18,3 MB</td></tr>
-              <tr><td>YOLO26n · 640</td><td class="num">0,406</td><td class="num">0,314</td><td class="num">0,274</td><td class="num">110</td><td class="num">5,2 MB</td></tr>
-              <tr><td>YOLO11n · 960</td><td class="num">0,454</td><td class="num">0,368</td><td class="num">0,407</td><td class="num">81</td><td class="num">5,3 MB</td></tr>
-            </tbody>
-            <caption>Test oficial de GTSDB: 300 imágenes y 349 cajas. FPS de PyTorch en FP32 en una GTX 1650 de portátil. “AP pequeñas” es el AP COCO (mAP50-95) de las cajas pequeñas.</caption>
-          </table>
-        </div>
         <ul>
-          <li><strong>La capacidad gana.</strong> Pasar de YOLO11n a YOLO11s sube el mAP50 en +0,21. Subir la resolución a 960 px ayuda menos, aunque sí mejora las cajas pequeñas (0,331 → 0,407).</li>
-          <li><strong>FP16 no compensa en esta GPU.</strong> En la GTX 1650 (Turing) YOLO11s baja de 73 a 23 FPS en FP16, así que se publica FP32. En la Radeon 680M es al revés: FP16 acelera 1,3–1,4×.</li>
-          <li><strong>Una cifra que retiré.</strong> Un detector genérico seguido de un clasificador de recortes parecía llegar a 0,95 de recall. Al auditar los datos vi que el clasificador se había entrenado con GTSRB, que contiene las mismas señales físicas que el test de GTSDB. Esa cifra está inflada y no la uso.</li>
+          <li><strong>Un modelo más grande compensa.</strong> Pasar del modelo más pequeño al siguiente tamaño mejoraba mucho la precisión. Subir la resolución ayudaba menos, aunque sí con las señales lejanas.</li>
+          <li><strong>Una cifra que retiré.</strong> Un sistema en dos pasos parecía acertar el 95 % de las señales. Al revisar los datos vi que una parte se había entrenado con fotos de las mismas señales que luego servían de examen. El número estaba inflado y lo descarté.</li>
         </ul>
       </section>
 
       <section id="fallos">
         <h2>Limitaciones</h2>
         <ul>
-          <li><strong>Señales muy pequeñas.</strong> Por debajo de unos 25 px de alto en el fotograma original, el detector y el lector pierden fiabilidad rápido, sea cual sea la resolución de la cámara.</li>
-          <li><strong>Confusiones puntuales.</strong> En vídeo, un 40 pintado sobre el carril puede tomarse por una señal de límite.</li>
-          <li><strong>Un test español cercano al entrenamiento.</strong> El test de UAH sale de las mismas campañas de fotos que su train, con otras categorías: no es un test con otra cámara.</li>
+          <li><strong>Señales muy lejanas.</strong> Cuando una señal ocupa muy pocos píxeles, el detector y el lector fallan más.</li>
+          <li><strong>Confusiones puntuales.</strong> Un 40 pintado en el asfalto puede tomarse por una señal de límite.</li>
+          <li><strong>Un examen español parecido al entrenamiento.</strong> Las fotos españolas de prueba vienen de las mismas campañas que las de entrenamiento. Falta comprobarlo con vídeo grabado con otra cámara.</li>
           <li><strong>Catálogo parcial.</strong> Reconoce 40 de las señales más habituales, no todo el catálogo de la DGT.</li>
-          <li><strong>Sin medidas en hardware embebido.</strong> El tamaño de red se eligió pensando en el borde, pero no hay pruebas en Jetson, Raspberry Pi ni Hailo, y no lo afirmo.</li>
+          <li><strong>Sin probar en dispositivos pequeños.</strong> El tamaño del modelo está pensado para equipos pequeños como los que irían en un coche, pero todavía no lo he probado en ninguno.</li>
         </ul>
       </section>
 
       <section id="siguiente">
         <h2>Siguientes pasos</h2>
         <ul>
-          <li>Grabar carreteras españolas para tener un test propio con otra cámara.</li>
-          <li>Reintentar Ceit-TSR como validación difícil (lluvia, noche) y ampliar el número de clases.</li>
-          <li>Probar INT8 solo si se puede calibrar en el mismo hardware.</li>
+          <li>Grabar mis propios vídeos por carreteras españolas para tener una prueba independiente.</li>
+          <li>Probarlo con lluvia y de noche, y ampliar el número de señales.</li>
+          <li>Medir cómo funciona en un dispositivo pequeño.</li>
         </ul>
       </section>
     </div>

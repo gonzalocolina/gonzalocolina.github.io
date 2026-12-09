@@ -2,7 +2,7 @@
 {
   "id": "roadsignai",
   "title": "RoadSignAI: a traffic-sign detector",
-  "description": "Case study of RoadSignAI: a detector for 40 signs with Spain’s 2025 DGT codes on dashcam video, with a speed-limit reader and tracking across frames. mAP50 0.90 on the GTSDB and Spanish-road test sets.",
+  "description": "Case study of RoadSignAI: a detector that recognises 40 Spanish traffic signs with their 2025 DGT codes in dashcam video, reads speed limits and follows each sign while it is in view.",
   "bodyClass": "case"
 }
 ---
@@ -11,12 +11,11 @@
     <a class="crumb" href="@home#projects">← Projects</a>
     <span class="eyebrow">Computer vision · YOLO · PyTorch</span>
     <h1>RoadSignAI</h1>
-    <p class="lead">A traffic-sign detector that takes dashcam video and draws every sign with its code from Spain’s <strong>2025 DGT catalogue</strong>, its Spanish name and its confidence, tracking it across frames. A second model re-reads the number on speed-limit signs.</p>
+    <p class="lead">A detector for Spanish traffic signs. From a car camera’s video, it marks every sign with its <strong>official DGT code</strong> (the 2025 catalogue) and its name, and follows it while it stays in view. A second model makes sure the number on speed-limit signs is read correctly.</p>
     <dl class="facts">
-      <div><dt>My role</dt><dd>Author: data, training, evaluation and demo video</dd></div>
-      <div><dt>Tech</dt><dd>Python, PyTorch, Ultralytics (YOLO11, YOLO26), MobileNetV3, BoT-SORT, ONNX</dd></div>
-      <div><dt>Hardware</dt><dd>NVIDIA GTX 1650 Laptop (4 GB) and an integrated AMD Radeon 680M with ROCm</dd></div>
-      <div><dt>Licence</dt><dd>AGPL-3.0. Weights trained on the DFG dataset are for non-commercial use only</dd></div>
+      <div><dt>My role</dt><dd>Personal project: data, training, evaluation and demo video</dd></div>
+      <div><dt>Tech</dt><dd>Python, PyTorch, YOLO11, MobileNetV3, BoT-SORT, ONNX</dd></div>
+      <div><dt>Licence</dt><dd>AGPL-3.0. Models trained on the Slovenian DFG dataset are for non-commercial use only</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--primary" href="https://github.com/gonzalocolina/RoadSignAI">Code on GitHub</a>
@@ -24,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video roadsignai | Two stretches of motorway at dusk, processed at about 17 FPS on the integrated Radeon 680M: every sign with its DGT code and confidence, stable across frames.}}
+    {{video roadsignai | Two stretches of motorway at dusk: every sign appears with its DGT code and how sure the model is, and the label stays steady while the sign is in view.}}
   </div>
 
   <div class="wrap case-body">
@@ -32,7 +31,7 @@
       <p>On this page</p>
       <ol>
         <li><a href="#problem">Problem</a></li>
-        <li><a href="#approach">Approach</a></li>
+        <li><a href="#approach">How it works</a></li>
         <li><a href="#results">Results</a></li>
         <li><a href="#v1">The first version</a></li>
         <li><a href="#failures">Limitations</a></li>
@@ -42,27 +41,25 @@
     <div class="prose">
       <section id="problem">
         <h2>Problem</h2>
-        <p>Detecting Spanish signs with their current codes has three difficulties. Almost every public dataset uses German (GTSDB, GTSRB) or Slovenian (DFG) codes, or a single generic label, and there is no large open dataset labelled with the DGT catalogue. The catalogue changed in 2025: for example, no overtaking moved from R-302 to R-305. And signs are usually small objects, which hurts lightweight models.</p>
-        <p>I also wanted everything, from training to inference, to fit on a 4 GB laptop GPU or an integrated graphics chip. It is not a driver-assistance system: it is a video-analysis tool, and the README says so.</p>
+        <p>I wanted a detector that recognised Spanish signs with their current codes, and ran into three obstacles. There is no large, open image set of Spanish signs: almost all of them are German or Slovenian, or lump every sign under one label. The DGT catalogue changed in 2025, so even the codes you find online are out of date (no overtaking, for example, went from R-302 to R-305). And signs usually take up very little of the image, which is exactly what small models handle worst.</p>
+        <p>I also set myself a condition: everything, training and running, had to work on a laptop. It is not a driver-assistance system but a tool for analysing video.</p>
       </section>
 
       <section id="approach">
-        <h2>Approach</h2>
-        <ol class="flow" aria-label="RoadSignAI pipeline">
-          <li><span class="step"><b>DGT 2025 taxonomy</b><small>40 classes</small></span></li>
-          <li><span class="step"><b>Real and synthetic data</b><small>GTSDB · UAH · DFG · SVG</small></span></li>
-          <li><span class="step step--accent"><b>Detector</b><small>YOLO11s · 640</small></span></li>
-          <li><span class="step"><b>Speed reader</b><small>MobileNetV3 · 96 px</small></span></li>
-          <li><span class="step"><b>Tracking</b><small>BoT-SORT + vote</small></span></li>
-          <li><span class="step"><b>Export</b><small>ONNX</small></span></li>
+        <h2>How it works</h2>
+        <ol class="pipeline" aria-label="What happens to each frame">
+          <li><span>01</span><b>Video</b><p>Every frame from a dashcam.</p></li>
+          <li class="is-accent"><span>02</span><b>Detector</b><p>Finds the signs and says which of 40 types each one is.</p></li>
+          <li><span>03</span><b>Limit reader</b><p>Reads the number on speed signs a second time.</p></li>
+          <li><span>04</span><b>Tracking</b><p>Follows each sign across frames so its label doesn’t flicker.</p></li>
         </ol>
         <ul>
-          <li><strong>Own taxonomy.</strong> 40 signs that are common in Spain and Vienna-compatible, with their 2025 DGT code: speed limits from 20 to 120, priority, prohibitions, warnings, mandatory signs, end-of-restriction and information signs. It does not try to cover the whole catalogue.</li>
-          <li><strong>Real data.</strong> GTSDB (Germany) and Spanish photos from the University of Alcalá, which I labelled as part of the project, mapped to Spanish codes. The Slovenian DFG dataset adds 5,254 more images.</li>
-          <li><strong>Synthetic data.</strong> A generator pastes the official SVG pictograms of the catalogue onto road photos, with perspective, a post, shadows, blur and realistic sizes. They are 61% of the base set (1,363 of 2,222 images) and cover rare classes such as the 90 limit.</li>
-          <li><strong>No leakage between splits.</strong> GTSDB is split into contiguous blocks by file name (train 0–499, val 500–599, official test 600–899), never at random: two frames from the same stretch of road cannot end up one in train and one in test.</li>
-          <li><strong>A reader for speed limits.</strong> The detector found R-301 signs well but misread the numbers (80 as 60, 30 as 50): Spanish digits are rounder than German ones and roadworks signs have a yellow background. A MobileNetV3-Small re-reads the number on the crop of the original, full-resolution frame.</li>
-          <li><strong>Tracking with a vote.</strong> BoT-SORT follows each sign, and a confidence-weighted vote along its track stops flicker and sudden label changes.</li>
+          <li><strong>Which signs it knows.</strong> I picked 40 signs that are common in Spain: speed limits from 20 to 120, priority, prohibitions, warnings, mandatory signs and information signs. It doesn’t try to cover the whole catalogue.</li>
+          <li><strong>Real photos.</strong> I started from photos of German roads and Spanish photos from the University of Alcalá, which I labelled for the project, and gave them their Spanish codes. Later I added a Slovenian set with several thousand more images.</li>
+          <li><strong>Fake signs that really help.</strong> Some signs hardly appear in photos, like the 90 limit. To cover them, a generator places the official catalogue drawings on road photos, with perspective, shadows and blur. More than half of the training images are made this way.</li>
+          <li><strong>A clean test.</strong> Photos from the same stretch of road always go to the same group, so the model is never tested on images almost identical to the ones it trained on.</li>
+          <li><strong>A second model for the numbers.</strong> The detector found speed signs well but mixed up 80 with 60 or 30 with 50: the digits on Spanish signs are rounder than on German ones. A small model reads the number again from a sharp crop of the sign.</li>
+          <li><strong>Steady labels.</strong> Each sign is followed from frame to frame and its name is decided by a vote, so it doesn’t change suddenly or flicker.</li>
         </ul>
       </section>
 
@@ -70,67 +67,54 @@
         <h2>Results</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Model (YOLO11s · 640)</th><th class="num">GTSDB test</th><th class="num">UAH Spain test</th></tr></thead>
+            <thead><tr><th>Version</th><th class="num">German photos</th><th class="num">Spanish photos</th></tr></thead>
             <tbody>
-              <tr><td>v1: 36 classes, GTSDB only</td><td class="num">0.626</td><td class="num">0.298</td></tr>
-              <tr><td>+ UAH and synthetic, 40 classes</td><td class="num">0.828</td><td class="num">0.740</td></tr>
-              <tr><td>+ DFG</td><td class="num">0.884</td><td class="num">0.795</td></tr>
-              <tr class="is-best"><td>+ speed reader (the demo model)</td><td class="num">0.897</td><td class="num">0.899</td></tr>
+              <tr><td>First version, German photos only</td><td class="num">0.63</td><td class="num">0.30</td></tr>
+              <tr><td>+ Spanish and synthetic photos</td><td class="num">0.83</td><td class="num">0.74</td></tr>
+              <tr><td>+ Slovenian photos</td><td class="num">0.88</td><td class="num">0.80</td></tr>
+              <tr class="is-best"><td>+ limit reader (the demo version)</td><td class="num">0.90</td><td class="num">0.90</td></tr>
             </tbody>
-            <caption>mAP50 on the official GTSDB test set (300 images, 349 boxes) and the Spanish UAH test set (221 images). 95% bootstrap intervals are in the repository: for example, 0.899 [0.859, 0.947] on UAH.</caption>
+            <caption>Detection accuracy (mAP50, from 0 to 1; higher is better) on two test sets the model never saw during training: a German one with 300 images and a Spanish one with 221.</caption>
           </table>
         </div>
         <ul>
-          <li><strong>Spanish and synthetic data add the most.</strong> On Spanish roads the v1 model stayed at 0.30 mAP50; with the UAH photos and the synthetic images it rises to 0.74.</li>
-          <li><strong>The reader fixes the numbers.</strong> On the same boxes it reads the right limit on 94% of the R-301 signs in the UAH test and 98% in GTSDB, and raises UAH mAP50 by +0.10 [+0.08, +0.14] in a paired comparison. It costs about 6 ms per frame with a limit in view.</li>
-          <li><strong>Every improvement is measured paired.</strong> Adding DFG raises GTSDB by +0.061 [+0.021, +0.106]; on UAH the gain is likely but the interval touches zero, and that is how it is reported.</li>
+          <li><strong>Spanish data helps most.</strong> On Spanish roads, the first version stayed at 0.30. With the Spanish and synthetic photos it rises to 0.74.</li>
+          <li><strong>The reader fixes the numbers.</strong> It gets the limit right on 94% of Spanish speed signs and 98% of German ones, and adds only a few milliseconds per frame.</li>
+          <li><strong>Every improvement, checked.</strong> I compared each version with the previous one on the same images, with its margin of error. When an improvement isn’t clear, like the Slovenian photos on Spanish roads, I say so.</li>
         </ul>
       </section>
 
       <section id="v1">
         <h2>The first version</h2>
-        <p>v1 compared five architectures on GTSDB with 36 classes on the GTX 1650. Those numbers describe that comparison, not the demo model.</p>
+        <p>The first version compared several YOLO models of different sizes, using German photos only. That comparison was used to choose the starting model; the figures are from then, not from the demo model.</p>
         <figure class="media-panel chart">
-          <span class="eyebrow">v1 · accuracy versus speed · official GTSDB test · 36 classes</span>
+          <span class="eyebrow">First version · accuracy versus speed · German photos</span>
           {{> chart-roadsignai-en}}
-          <figcaption>YOLO11s at 640 px was the best single-stage detector, at 73 FPS in PyTorch FP32. More capacity beat higher resolution and the newer YOLO26n architecture.</figcaption>
+          <figcaption>YOLO11s gave the best balance of accuracy and speed. A bigger model helped more than a higher input resolution or the newest architecture.</figcaption>
         </figure>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Model</th><th class="num">mAP50</th><th class="num">mAP50-95</th><th class="num">AP small</th><th class="num">FPS</th><th class="num">Size</th></tr></thead>
-            <tbody>
-              <tr><td>YOLO11n · 640</td><td class="num">0.417</td><td class="num">0.337</td><td class="num">0.331</td><td class="num">117</td><td class="num">5.2 MB</td></tr>
-              <tr class="is-best"><td>YOLO11s · 640</td><td class="num">0.626</td><td class="num">0.501</td><td class="num">0.493</td><td class="num">73</td><td class="num">18.3 MB</td></tr>
-              <tr><td>YOLO26n · 640</td><td class="num">0.406</td><td class="num">0.314</td><td class="num">0.274</td><td class="num">110</td><td class="num">5.2 MB</td></tr>
-              <tr><td>YOLO11n · 960</td><td class="num">0.454</td><td class="num">0.368</td><td class="num">0.407</td><td class="num">81</td><td class="num">5.3 MB</td></tr>
-            </tbody>
-            <caption>Official GTSDB test set: 300 images and 349 boxes. PyTorch FP32 FPS on a laptop GTX 1650. “AP small” is the COCO AP (mAP50-95) of small boxes.</caption>
-          </table>
-        </div>
         <ul>
-          <li><strong>Capacity wins.</strong> Going from YOLO11n to YOLO11s adds +0.21 mAP50. Raising the resolution to 960 px helps less, although it does improve small boxes (0.331 → 0.407).</li>
-          <li><strong>FP16 does not pay off on this GPU.</strong> On the GTX 1650 (Turing) YOLO11s drops from 73 to 23 FPS in FP16, so FP32 is what is published. On the Radeon 680M it is the other way round: FP16 is 1.3–1.4× faster.</li>
-          <li><strong>A number I withdrew.</strong> A generic detector followed by a crop classifier seemed to reach 0.95 recall. Auditing the data, I found the classifier had been trained on GTSRB, which contains the same physical signs as the GTSDB test set. That number is inflated and I do not use it.</li>
+          <li><strong>A bigger model pays off.</strong> Going from the smallest model to the next size up improved accuracy a lot. Raising the resolution helped less, though it did help with distant signs.</li>
+          <li><strong>A number I withdrew.</strong> A two-step system seemed to get 95% of signs right. Checking the data, I found that part of it had been trained on photos of the same signs that were later used as the test. The number was inflated, so I dropped it.</li>
         </ul>
       </section>
 
       <section id="failures">
         <h2>Limitations</h2>
         <ul>
-          <li><strong>Very small signs.</strong> Below about 25 px tall in the original frame, the detector and the reader lose reliability quickly, whatever the camera resolution.</li>
-          <li><strong>Occasional confusions.</strong> In video, a 40 painted on the lane can be taken for a speed-limit sign.</li>
-          <li><strong>A Spanish test set close to training.</strong> The UAH test comes from the same photo campaigns as its training split, with different categories: it is not a test with a different camera.</li>
-          <li><strong>Partial catalogue.</strong> It recognises 40 of the most common signs, not the whole DGT catalogue.</li>
-          <li><strong>No embedded measurements.</strong> The network size was chosen with the edge in mind, but there are no tests on Jetson, Raspberry Pi or Hailo, and I do not claim any.</li>
+          <li><strong>Very distant signs.</strong> When a sign takes up only a few pixels, the detector and the reader fail more often.</li>
+          <li><strong>Occasional mix-ups.</strong> A 40 painted on the road can be taken for a speed-limit sign.</li>
+          <li><strong>A Spanish test close to the training data.</strong> The Spanish test photos come from the same photo campaigns as the training ones. It still needs checking on video from a different camera.</li>
+          <li><strong>Partial catalogue.</strong> It knows 40 of the most common signs, not the whole DGT catalogue.</li>
+          <li><strong>Not yet tried on small devices.</strong> The model size is meant for small hardware like the kind that would go in a car, but I haven’t tested it on any yet.</li>
         </ul>
       </section>
 
       <section id="next">
         <h2>Next steps</h2>
         <ul>
-          <li>Record Spanish roads to build an own test set with a different camera.</li>
-          <li>Retry Ceit-TSR as a hard validation set (rain, night) and add more classes.</li>
-          <li>Try INT8 only if it can be calibrated on the same hardware.</li>
+          <li>Record my own videos on Spanish roads to get an independent test.</li>
+          <li>Try it in rain and at night, and add more signs.</li>
+          <li>Measure how it runs on a small device.</li>
         </ul>
       </section>
     </div>
