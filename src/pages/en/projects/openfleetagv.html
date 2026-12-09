@@ -2,7 +2,7 @@
 {
   "id": "openfleetagv",
   "title": "OpenFleetAGV: a warehouse robot fleet on VDA 5050",
-  "description": "Case study of OpenFleetAGV: a simulated warehouse with six autonomous robots, people and forklifts, and a fleet manager that speaks VDA 5050 v3.0.0 over MQTT. SLAM, vision, traffic control and predictive maintenance on a laptop CPU.",
+  "description": "Case study of OpenFleetAGV: a simulated warehouse where six autonomous robots work among people and forklifts, coordinated by a fleet manager that speaks the VDA 5050 industry standard.",
   "bodyClass": "case"
 }
 ---
@@ -11,11 +11,10 @@
     <a class="crumb" href="@home#projects">← Projects</a>
     <span class="eyebrow">Robotics · Fleet management · Computer vision · VDA 5050 · Python</span>
     <h1>OpenFleetAGV</h1>
-    <p class="lead">A simulated 50 × 30 m automated warehouse where <strong>six autonomous robots</strong> move pallets and carts among people on foot and manual forklifts, and a <strong>fleet manager</strong> that gives them orders through the <strong>VDA 5050 v3.0.0</strong> industry standard. It all runs on a laptop CPU, with no GPU and no cloud services.</p>
+    <p class="lead">A simulated warehouse where <strong>six autonomous robots</strong> carry pallets and carts around, steering clear of people and forklifts, while a <strong>fleet manager</strong> hands out the work. They talk over <strong>VDA 5050</strong>, the standard the industry uses so robots from different makers can speak the same language. It all starts with one command and runs on an ordinary laptop.</p>
     <dl class="facts">
-      <div><dt>My role</dt><dd>Author: simulator, onboard robot software, fleet manager, models, web dashboard and benchmarks</dd></div>
-      <div><dt>Tech</dt><dd>Python, MQTT, VDA 5050, ONNX Runtime, PyTorch, LightGBM, OpenCV, React, TypeScript, Docker, ROS 2</dd></div>
-      <div><dt>Hardware</dt><dd>AMD Ryzen 5 6600H, CPU only. The integrated GPU only speeds up training the detector</dd></div>
+      <div><dt>My role</dt><dd>Personal project, built end to end: simulator, robots, fleet manager, models and web dashboard</dd></div>
+      <div><dt>Tech</dt><dd>Python, MQTT, VDA 5050, PyTorch, ONNX, LightGBM, OpenCV, React, TypeScript, Docker, ROS 2</dd></div>
       <div><dt>Licence</dt><dd>MIT</dd></div>
     </dl>
     <div class="actions">
@@ -24,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video openfleetagv | The web dashboard at 3× speed: the hall with its speed zones, people and forklifts, live fleet indicators, and the onboard camera of AMR-02 picking out people, carts, pallets and other robots as it crosses the hall with a high-priority order.}}
+    {{video openfleetagv | The web dashboard at 3× speed: the hall with its zones, people and forklifts, live fleet indicators, and the camera of one robot picking out people, carts, pallets and other robots as it crosses the hall with an urgent order.}}
   </div>
 
   <div class="wrap case-body">
@@ -32,7 +31,7 @@
       <p>On this page</p>
       <ol>
         <li><a href="#problem">Problem</a></li>
-        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#architecture">How it works</a></li>
         <li><a href="#results">Results</a></li>
         <li><a href="#ai">The AI that did not win</a></li>
         <li><a href="#failures">Limitations</a></li>
@@ -41,30 +40,30 @@
     <div class="prose">
       <section id="problem">
         <h2>Problem</h2>
-        <p>Anyone who wants to learn, prototype or evaluate the software of an industrial robot fleet hits three walls. Real fleet managers are tied to their own hardware. 3D simulators such as Gazebo or Isaac Sim need a dedicated GPU and a heavy ROS stack to move a handful of robots. And simplified grid simulators strip out exactly the hard parts: localisation, camera docking, safety fields, traffic deadlocks and an MQTT network that loses messages.</p>
-        <p>OpenFleetAGV fills that gap: an installation with the boundaries of a real one, started with one command on a laptop, where every number comes from a seeded, reproducible benchmark.</p>
+        <p>I wanted to understand how a fleet of warehouse robots is really coordinated, and to try ideas without having one at hand. The existing options don’t help much: commercial fleet managers only work with their own brand of robots, 3D simulators need a powerful machine and a lot of setup to move a handful of robots, and simple simulators skip exactly the hard parts: a robot knowing where it is, lining up under a pallet, stopping for a person, or not getting stuck at a junction.</p>
+        <p>So I built my own: a warehouse with the problems of a real one, where every change can be measured and repeated under the same conditions.</p>
       </section>
 
       <section id="architecture">
-        <h2>Architecture</h2>
+        <h2>How it works</h2>
         <ol class="flow" aria-label="OpenFleetAGV architecture">
-          <li><span class="step"><b>Simulator</b><small>physics · people · orders</small></span></li>
-          <li><span class="step"><b>Hardware bus</b><small>odometry · lidar · camera</small></span></li>
-          <li><span class="step"><b>Onboard software</b><small>SLAM · vision · safety</small></span></li>
-          <li><span class="step step--accent"><b>VDA 5050 v3</b><small>MQTT</small></span></li>
-          <li><span class="step"><b>Fleet manager</b><small>traffic · dispatch · maintenance</small></span></li>
-          <li><span class="step"><b>Web dashboard</b><small>React · canvas</small></span></li>
+          <li><span class="step"><b>Simulator</b><small>hall · people · orders</small></span></li>
+          <li><span class="step"><b>Sensors</b><small>wheels · lidar · camera</small></span></li>
+          <li><span class="step"><b>Robot software</b><small>map · vision · safety</small></span></li>
+          <li><span class="step step--accent"><b>VDA 5050</b><small>MQTT</small></span></li>
+          <li><span class="step"><b>Fleet manager</b><small>traffic · orders · failures</small></span></li>
+          <li><span class="step"><b>Web dashboard</b><small>React</small></span></li>
         </ol>
         <ul>
-          <li><strong>Split like a real installation.</strong> The MQTT broker, the simulator, the onboard software of the six robots and the fleet manager are four processes. Robots never read the simulator’s ground truth: they only get wheel odometry, lidar scans and camera pixels. Every VDA 5050 message is validated against the official v3.0.0 JSON schemas.</li>
-          <li><strong>Robots that localise themselves.</strong> Each robot localises with Monte Carlo localisation on a lidar map built with graph SLAM, follows its path with regulated pure pursuit and slows down for obstacles with safety fields that grow with speed.</li>
-          <li><strong>Vision for docking.</strong> An anchor-free CenterNet-style detector on MobileNetV3-Small (1 M parameters, 4.4 MB in ONNX) finds pallets, carts, people, forklifts and robots, and estimates the pose of a load from keypoints with <code>solvePnP</code>. I did not use YOLO because its AGPL licence does not fit an MIT project.</li>
-          <li><strong>Traffic without gridlock.</strong> The fleet manager reserves nodes on a one-way lane graph with VDA 5050 <em>base</em> and <em>horizon</em> releases, treats corners and junctions as atomic critical sections, picks routes knowing where the other robots will be, detects deadlocks with a wait-for graph and re-sends orders lost on the network.</li>
-          <li><strong>Two dispatchers and predictive maintenance.</strong> The classic one (FIFO and the nearest free robot) against one learned with an evolution strategy. LightGBM models estimate the battery and the risk of failure from each robot’s telemetry.</li>
+          <li><strong>Every piece runs on its own.</strong> The simulator, the robots and the fleet manager are separate programs that only talk through messages, as in a real installation. The robots can’t peek inside the simulator: they only know what a real robot would, which is what their wheels, lidar and camera tell them.</li>
+          <li><strong>Robots find their own way.</strong> They first drive around the hall to draw a map, then locate themselves on it while following their route, braking earlier the faster they go.</li>
+          <li><strong>A camera to find the load.</strong> A lightweight detector recognises pallets, carts, people, forklifts and other robots, and works out how far away the load is and how it is turned, so the robot can line up to pick it up.</li>
+          <li><strong>Traffic without gridlock.</strong> The fleet manager lays the hall out as one-way lanes, lets only one robot at a time through corners and junctions, plans each route knowing where the others will be and, if a message gets lost on the way, sends it again.</li>
+          <li><strong>Orders and breakdowns.</strong> To hand out the work I compared a classic rule (oldest order to the nearest free robot) with a dispatcher trained with AI. Other models watch each robot’s data to predict how much battery it has left and warn before it breaks down.</li>
         </ul>
         <figure class="figure">
-          {{img openfleetagv-camera | Six frames from the onboard camera with boxes on pallets, carts, people, forklifts and robots, and the estimated distance and heading of each load | sizes=(min-width: 60rem) 44rem, 100vw | class=shot}}
-          <figcaption>Model detections on the test set: each pallet or cart carries its distance and heading, estimated from its keypoints.</figcaption>
+          {{img openfleetagv-camera | Six images from a robot’s camera with boxes on pallets, carts, people, forklifts and robots, and the estimated distance and angle of each load | sizes=(min-width: 60rem) 44rem, 100vw | class=shot}}
+          <figcaption>What a robot’s camera sees: next to each pallet or cart is the distance and angle the robot thinks it is at.</figcaption>
         </figure>
       </section>
 
@@ -72,36 +71,36 @@
         <h2>Results</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Dispatcher</th><th class="num">Deliveries / h</th><th class="num">p95 lead time</th><th class="num">Stalls &gt; 5 min</th><th class="num">Collisions</th><th class="num">Pick-ups</th></tr></thead>
+            <thead><tr><th>Order assignment</th><th class="num">Deliveries / h</th><th class="num">Delivery time</th><th class="num">Long stalls</th><th class="num">Collisions</th><th class="num">Pick-ups</th></tr></thead>
             <tbody>
-              <tr><td>FIFO + nearest robot</td><td class="num">47.1</td><td class="num">314 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99%</td></tr>
-              <tr><td>AI dispatcher</td><td class="num">46.1</td><td class="num">322 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99%</td></tr>
+              <tr><td>Classic rule</td><td class="num">47.1</td><td class="num">314 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99%</td></tr>
+              <tr><td>With AI</td><td class="num">46.1</td><td class="num">322 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99%</td></tr>
             </tbody>
-            <caption>Full system, 16 seeds × 1 simulated hour per dispatcher: 6 robots, 8 people and 2 manual forklifts, with trucks arriving on their own clock. The p95 lead time also counts orders still open at the end (Kaplan–Meier). 95% intervals are in the repository.</caption>
+            <caption>One simulated hour of work, repeated 16 times for each way of assigning orders: 6 robots, 8 people, 2 forklifts and trucks arriving non-stop. Delivery time is the one met by 95 out of 100 orders, and long stalls are the hours with any blockage longer than 5 minutes.</caption>
           </table>
         </div>
         <ul>
-          <li><strong>Traffic control removes long stalls.</strong> On the same seeds, shortest-path routing without atomic sections left 2 of 16 hours with a stall longer than 5 minutes and a p95 lead time of 392 s; the current control, none and 314 s.</li>
-          <li><strong>It works on a bad network.</strong> With 150 ms of latency, up to 250 ms of jitter and 5% of messages lost, 48,732 VDA 5050 messages were dropped in 8 hours and the fleet manager re-sent 606 unacknowledged orders. The fleet still delivered 46.0 pallets an hour, with no long stalls.</li>
-          <li><strong>The lidar has the last word when docking.</strong> The camera finds the load and the lidar places it to the centimetre. Without a camera, pallet pick-ups went from 75% to 100% and cart pick-ups from 45% to 100%; a lidar-only fleet now matches the camera fleet.</li>
-          <li><strong>Localisation and vision measured against simulator ground truth.</strong> The SLAM map has an F1 of 0.97 and the trajectory estimated while mapping is off by 5 mm (RMSE), against 1.4 m with odometry alone. The detector reaches 0.77 mAP50 on approach views of the hall’s stations.</li>
-          <li><strong>Warnings before a breakdown.</strong> The maintenance model warns of 84% of failures with a median of 16 minutes’ notice and 0.09 false alarms per robot-day, against 61% for threshold rules.</li>
+          <li><strong>Traffic control ends the gridlock.</strong> If each robot simply takes the shortest path, the fleet gets stuck for more than five minutes in 2 out of 16 hours and orders take noticeably longer (392 s against 314 s).</li>
+          <li><strong>It copes with a bad network.</strong> With network delays and 5% of messages lost, the fleet manager re-sends what doesn’t arrive and the fleet keeps delivering at almost the same pace, about 46 orders an hour, with no stalls.</li>
+          <li><strong>The camera finds, the lidar fine-tunes.</strong> The camera locates the load from a distance, but the last adjustment before picking it up is made with the lidar. With that adjustment, pallet pick-ups went from 75% to 100% and cart pick-ups from 45% to 100%.</li>
+          <li><strong>The robots know where they are.</strong> The map they draw matches the real hall almost exactly, and their estimated position is off by only a few millimetres. Going by the wheels alone, the error grew past a metre.</li>
+          <li><strong>Warnings before a breakdown.</strong> The maintenance model catches 84 out of 100 failures with about 16 minutes’ notice and hardly any false alarms. Fixed threshold rules stopped at 61.</li>
         </ul>
       </section>
 
       <section id="ai">
         <h2>The AI that did not win</h2>
-        <p>The learned dispatcher is a hand-designed priority rule plus a small correction network (about 1,200 parameters) trained with an evolution strategy on whole-shift indicators, in a fast simulator of the plant. I tried PPO with action masking first and, within the available CPU budget, it made the starting policy worse.</p>
-        <p>In that fast simulator it halves the mean lead time (×0.51) and more than halves the p95 (×0.47) compared with FIFO. On the full floor, where waiting for people and junctions dominates, it ties with the classic rule: 46.1 against 47.1 deliveries an hour, with an interval that includes zero. Retraining it on a more faithful simulator did not help either. I report it this way because that is what the benchmarks measure.</p>
+        <p>The AI dispatcher starts from a classic priority rule and adds a small neural network that corrects it. I trained it by simulating many whole shifts in a fast, simplified version of the warehouse. Before that I tried reinforcement learning, but it ended up worse than the rule it started from.</p>
+        <p>In the fast simulator the results looked great: orders took half as long as with the classic rule. In the full warehouse, though, the advantage vanished, because there the biggest delays come from waiting for a person to pass or a junction to clear, and better assignment doesn’t fix that. It finished at 46.1 deliveries an hour against 47.1, a difference within the noise, and retraining it in a more realistic setting changed nothing. The lesson I keep: whatever works in a simplified model has to be checked on the full system.</p>
       </section>
 
       <section id="failures">
         <h2>Limitations</h2>
         <ul>
-          <li><strong>Synthetic data.</strong> The detector and the predictive maintenance are trained on data from this simulator, with a flat-shaded renderer. Moving to a real warehouse would need labelled images and real failure telemetry.</li>
-          <li><strong>Emulated safety.</strong> The safety fields emulate the logic of a scanner; they are not a certified safety function (PL d). In simulation robots still pass about 12 cm from a person, less than a real site would require.</li>
-          <li><strong>A subset of VDA 5050.</strong> It covers free navigation (orders with <em>base</em> and <em>horizon</em>, load and charging actions, instant actions, state and connection), but not zones, corridors or NURBS trajectories.</li>
-          <li><strong>Experimental ROS 2.</strong> The bridge exposes lidar, odometry and velocity commands, and was tested with <code>slam_toolbox</code> and Nav2 on a single robot.</li>
+          <li><strong>Synthetic data.</strong> The vision and maintenance models learn from data generated by the simulator itself. Taking them to a real warehouse would need real images and real failure records.</li>
+          <li><strong>Safety is an imitation.</strong> The braking zones behave like those of a safety scanner, but they are not certified, and in simulation a robot can still pass about 12 cm from a person, closer than a real site would accept.</li>
+          <li><strong>Partial VDA 5050.</strong> It covers what is needed to move the robots, load, unload and recharge, but not the more advanced parts of the standard, such as zones or corridors.</li>
+          <li><strong>ROS 2, still in testing.</strong> There is an experimental bridge to ROS 2, the usual ecosystem in robotics, but so far it has only been tried with one robot.</li>
         </ul>
       </section>
     </div>

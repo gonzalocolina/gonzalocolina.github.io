@@ -2,7 +2,7 @@
 {
   "id": "openfleetagv",
   "title": "OpenFleetAGV: flota de robots de almacén con VDA 5050",
-  "description": "Caso de estudio de OpenFleetAGV: un almacén simulado con seis robots autónomos, personas y carretillas, y un gestor de flota que habla VDA 5050 v3.0.0 por MQTT. SLAM, visión, tráfico y mantenimiento predictivo en una CPU de portátil.",
+  "description": "Caso de estudio de OpenFleetAGV: un almacén simulado en el que seis robots autónomos trabajan entre personas y carretillas, coordinados por un gestor de flota que usa el estándar industrial VDA 5050.",
   "bodyClass": "case"
 }
 ---
@@ -11,11 +11,10 @@
     <a class="crumb" href="@home#proyectos">← Proyectos</a>
     <span class="eyebrow">Robótica · Gestión de flotas · Visión por computador · VDA 5050 · Python</span>
     <h1>OpenFleetAGV</h1>
-    <p class="lead">Un almacén automatizado simulado de 50 × 30 m en el que <strong>seis robots autónomos</strong> mueven palés y carros entre personas a pie y carretillas manuales, y un <strong>gestor de flota</strong> que les da órdenes con el estándar industrial <strong>VDA 5050 v3.0.0</strong>. Todo corre en la CPU de un portátil, sin GPU ni servicios en la nube.</p>
+    <p class="lead">Un almacén simulado en el que <strong>seis robots autónomos</strong> llevan palés y carros de un lado a otro, esquivando a personas y carretillas, mientras un <strong>gestor de flota</strong> les reparte el trabajo. Se comunican con <strong>VDA 5050</strong>, el estándar que usa la industria para que robots de distintos fabricantes hablen el mismo idioma. Todo se arranca con un solo comando y funciona en un portátil normal.</p>
     <dl class="facts">
-      <div><dt>Mi papel</dt><dd>Autor: simulador, software de los robots, gestor de flota, modelos, panel web y benchmarks</dd></div>
-      <div><dt>Tecnologías</dt><dd>Python, MQTT, VDA 5050, ONNX Runtime, PyTorch, LightGBM, OpenCV, React, TypeScript, Docker, ROS 2</dd></div>
-      <div><dt>Hardware</dt><dd>AMD Ryzen 5 6600H (simulación en CPU; GPU integrada para entrenar el detector)</dd></div>
+      <div><dt>Mi papel</dt><dd>Proyecto personal, hecho de principio a fin: simulador, robots, gestor de flota, modelos y panel web</dd></div>
+      <div><dt>Tecnologías</dt><dd>Python, MQTT, VDA 5050, PyTorch, ONNX, LightGBM, OpenCV, React, TypeScript, Docker, ROS 2</dd></div>
       <div><dt>Licencia</dt><dd>MIT</dd></div>
     </dl>
     <div class="actions">
@@ -24,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video openfleetagv | El panel web a 3× de velocidad: la nave con sus zonas de velocidad, personas y carretillas, los indicadores de la flota en directo y la cámara a bordo de AMR-02 detectando personas, carros, palés y otros robots mientras cruza la nave con un pedido urgente.}}
+    {{video openfleetagv | El panel web a 3× de velocidad: la nave con sus zonas, personas y carretillas, los indicadores de la flota en directo y la cámara de uno de los robots reconociendo personas, carros, palés y otros robots mientras cruza la nave con un pedido urgente.}}
   </div>
 
   <div class="wrap case-body">
@@ -32,7 +31,7 @@
       <p>En esta página</p>
       <ol>
         <li><a href="#problema">Problema</a></li>
-        <li><a href="#arquitectura">Arquitectura</a></li>
+        <li><a href="#arquitectura">Cómo funciona</a></li>
         <li><a href="#resultados">Resultados</a></li>
         <li><a href="#ia">La IA que no ganó</a></li>
         <li><a href="#fallos">Limitaciones</a></li>
@@ -41,30 +40,30 @@
     <div class="prose">
       <section id="problema">
         <h2>Problema</h2>
-        <p>Aprender, prototipar o evaluar el software de una flota de robots industriales suele ser complicado por tres motivos. Los gestores comerciales están atados a su propio hardware; los simuladores 3D como Gazebo o Isaac Sim exigen una GPU dedicada y una pila de ROS pesada solo para mover unos pocos robots; y los simuladores simplificados de cuadrícula dejan fuera justo las partes difíciles: la localización, el atraque visual, los campos de seguridad, los bloqueos de tráfico o una red MQTT inestable.</p>
-        <p>OpenFleetAGV cubre ese espacio: un entorno con las restricciones de una nave real, que se arranca con un solo comando en un portátil y permite medir cada cambio de forma reproducible.</p>
+        <p>Quería entender cómo se coordina de verdad una flota de robots de almacén y poder probar ideas sin tener una a mano. Las opciones que existen no ayudan mucho: los gestores comerciales solo funcionan con los robots de su marca, los simuladores 3D piden un equipo potente y mucha configuración para mover cuatro robots, y los simuladores sencillos se saltan justo lo difícil: que un robot sepa dónde está, que encaje bien bajo un palé, que frene ante una persona o que no se quede bloqueado en un cruce.</p>
+        <p>Así que construí el mío: un almacén con los problemas de uno real, donde cada cambio se puede medir y repetir en las mismas condiciones.</p>
       </section>
 
       <section id="arquitectura">
-        <h2>Arquitectura</h2>
+        <h2>Cómo funciona</h2>
         <ol class="flow" aria-label="Arquitectura de OpenFleetAGV">
-          <li><span class="step"><b>Simulador</b><small>física · personas · pedidos</small></span></li>
-          <li><span class="step"><b>Bus de hardware</b><small>odometría · lidar · cámara</small></span></li>
-          <li><span class="step"><b>Software a bordo</b><small>SLAM · visión · seguridad</small></span></li>
-          <li><span class="step step--accent"><b>VDA 5050 v3</b><small>MQTT</small></span></li>
-          <li><span class="step"><b>Gestor de flota</b><small>tráfico · despacho · mantenimiento</small></span></li>
-          <li><span class="step"><b>Panel web</b><small>React · canvas</small></span></li>
+          <li><span class="step"><b>Simulador</b><small>nave · personas · pedidos</small></span></li>
+          <li><span class="step"><b>Sensores</b><small>ruedas · lidar · cámara</small></span></li>
+          <li><span class="step"><b>Software del robot</b><small>mapa · visión · seguridad</small></span></li>
+          <li><span class="step step--accent"><b>VDA 5050</b><small>MQTT</small></span></li>
+          <li><span class="step"><b>Gestor de flota</b><small>tráfico · pedidos · averías</small></span></li>
+          <li><span class="step"><b>Panel web</b><small>React</small></span></li>
         </ol>
         <ul>
-          <li><strong>Procesos independientes.</strong> El broker MQTT, el simulador, el software de los seis robots y el gestor de flota corren en cuatro procesos separados. Los robots no tienen acceso al estado interno del simulador: solo reciben odometría de las ruedas, lecturas de lidar e imágenes de cámara. Todos los mensajes VDA 5050 se validan contra los esquemas JSON oficiales de la versión 3.0.0.</li>
-          <li><strong>Localización y navegación autónoma.</strong> Cada robot se localiza mediante filtros de partículas (Monte Carlo) sobre un mapa construido con SLAM de grafos, sigue la ruta con <em>regulated pure pursuit</em> y adapta sus zonas de frenado de seguridad en función de la velocidad.</li>
-          <li><strong>Visión para el atraque.</strong> Un modelo ligero sin anclas basado en MobileNetV3-Small (1 M de parámetros, 4,4 MB en ONNX) detecta palés, carros, personas, carretillas y otros robots, y calcula la posición y orientación de la carga a partir de puntos clave con <code>solvePnP</code>.</li>
-          <li><strong>Control de tráfico sin bloqueos.</strong> El gestor reserva nodos sobre un grafo de carriles de sentido único usando los tramos <em>base</em> y <em>horizon</em> de VDA 5050, protege esquinas y cruces como secciones críticas, planifica rutas teniendo en cuenta dónde estarán los demás robots, detecta interbloqueos mediante un grafo de esperas y reenvía las órdenes que se pierden en la red.</li>
-          <li><strong>Asignación de pedidos y mantenimiento predictivo.</strong> Compara un despachador clásico (FIFO al robot libre más cercano) con otro entrenado mediante estrategias evolutivas. Además, modelos LightGBM analizan la telemetría de cada robot para estimar la batería y anticipar posibles averías.</li>
+          <li><strong>Cada pieza va por separado.</strong> El simulador, los robots y el gestor de flota son programas independientes que solo se comunican por mensajes, como en una instalación real. Los robots no pueden mirar dentro del simulador: solo saben lo que sabría un robot de verdad, es decir, lo que les cuentan sus ruedas, su lidar y su cámara.</li>
+          <li><strong>Los robots se orientan solos.</strong> Primero recorren la nave para dibujar un mapa y después se sitúan sobre él mientras siguen su ruta, frenando antes cuanto más deprisa van.</li>
+          <li><strong>Una cámara para encontrar la carga.</strong> Un detector ligero reconoce palés, carros, personas, carretillas y otros robots, y calcula a qué distancia está la carga y cómo está girada para poder acercarse a recogerla.</li>
+          <li><strong>Tráfico sin atascos.</strong> El gestor organiza la nave en carriles de sentido único, deja pasar a un solo robot a la vez por esquinas y cruces, planifica cada ruta teniendo en cuenta por dónde irán los demás y, si un mensaje se pierde por el camino, lo vuelve a enviar.</li>
+          <li><strong>Pedidos y averías.</strong> Para repartir el trabajo comparé una regla clásica (el pedido más antiguo para el robot libre más cercano) con un despachador entrenado con IA. Además, otros modelos vigilan los datos de cada robot para prever cuánta batería le queda y avisar antes de que se averíe.</li>
         </ul>
         <figure class="figure">
-          {{img openfleetagv-camera | Seis fotogramas de la cámara a bordo con cajas de palés, carros, personas, carretillas y robots, y la distancia y el giro estimados de cada carga | sizes=(min-width: 60rem) 44rem, 100vw | class=shot}}
-          <figcaption>Detecciones del modelo en el conjunto de prueba: cada palé o carro muestra la distancia y el ángulo estimados a partir de sus puntos clave.</figcaption>
+          {{img openfleetagv-camera | Seis imágenes de la cámara de un robot con recuadros sobre palés, carros, personas, carretillas y robots, y la distancia y el giro estimados de cada carga | sizes=(min-width: 60rem) 44rem, 100vw | class=shot}}
+          <figcaption>Lo que ve la cámara de un robot: junto a cada palé o carro aparece la distancia y el ángulo a los que el robot calcula que está.</figcaption>
         </figure>
       </section>
 
@@ -72,36 +71,36 @@
         <h2>Resultados</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Despachador</th><th class="num">Entregas / h</th><th class="num">Plazo p95</th><th class="num">Atascos &gt; 5 min</th><th class="num">Choques</th><th class="num">Recogidas</th></tr></thead>
+            <thead><tr><th>Reparto de pedidos</th><th class="num">Entregas / h</th><th class="num">Tiempo de entrega</th><th class="num">Atascos largos</th><th class="num">Choques</th><th class="num">Recogidas</th></tr></thead>
             <tbody>
-              <tr><td>FIFO + robot más cercano</td><td class="num">47,1</td><td class="num">314 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99 %</td></tr>
-              <tr><td>Despachador con IA</td><td class="num">46,1</td><td class="num">322 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99 %</td></tr>
+              <tr><td>Regla clásica</td><td class="num">47,1</td><td class="num">314 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99 %</td></tr>
+              <tr><td>Con IA</td><td class="num">46,1</td><td class="num">322 s</td><td class="num">0 / 16</td><td class="num">0</td><td class="num">99 %</td></tr>
             </tbody>
-            <caption>Simulación completa (16 ejecuciones de 1 hora por despachador): 6 robots, 8 personas, 2 carretillas manuales y llegada continua de camiones. El plazo p95 incluye también las órdenes que quedan abiertas al final de la hora (Kaplan–Meier).</caption>
+            <caption>Una hora de trabajo simulada, repetida 16 veces con cada forma de repartir: 6 robots, 8 personas, 2 carretillas y camiones llegando sin parar. El tiempo de entrega es el que cumplen 95 de cada 100 pedidos, y los atascos largos son las horas con algún bloqueo de más de 5 minutos.</caption>
           </table>
         </div>
         <ul>
-          <li><strong>El control de tráfico elimina los atascos largos.</strong> Con las mismas semillas, un enrutamiento por camino más corto sin secciones críticas sufría atascos de más de 5 minutos en 2 de cada 16 horas, con un plazo p95 de 392 s; con el control actual, los atascos desaparecen y el p95 baja a 314 s.</li>
-          <li><strong>Resiste redes inestables.</strong> Simulando 150 ms de latencia, hasta 250 ms de variación y un 5 % de pérdida de mensajes, se perdieron 48 732 mensajes VDA 5050 en 8 horas y el gestor tuvo que reenviar 606 órdenes sin respuesta. Aun así, la flota mantuvo 46,0 entregas por hora sin atascos largos.</li>
-          <li><strong>El lidar decide el atraque final.</strong> La cámara localiza la carga en la aproximación, pero el lidar ajusta la posición al centímetro. Con el ajuste fino por lidar, las recogidas de palés pasaron del 75 % al 100 % y las de carros del 45 % al 100 %, de modo que una flota solo con lidar iguala los resultados de la que lleva cámara.</li>
-          <li><strong>Precisión medida frente al simulador.</strong> El mapa generado por SLAM alcanza un F1 de 0,97 y la trayectoria estimada durante el mapeo se desvía apenas 5 mm (RMSE), frente a 1,4 m usando solo odometría. El detector visual logra un mAP50 de 0,77 al aproximarse a las estaciones.</li>
-          <li><strong>Detección temprana de averías.</strong> El modelo de mantenimiento anticipa el 84 % de los fallos con una mediana de 16 minutos de antelación y 0,09 falsas alarmas por robot al día, frente al 61 % que lograban las reglas por umbral fijo.</li>
+          <li><strong>El control de tráfico acaba con los atascos.</strong> Si cada robot va simplemente por el camino más corto, la flota se queda bloqueada más de cinco minutos en 2 de cada 16 horas y los pedidos tardan bastante más (392 s frente a 314 s).</li>
+          <li><strong>Aguanta una red mala.</strong> Con retrasos en la red y un 5 % de los mensajes perdidos, el gestor reenvía lo que no llega y la flota sigue entregando casi al mismo ritmo, unos 46 pedidos por hora, sin atascos.</li>
+          <li><strong>La cámara encuentra, el lidar afina.</strong> La cámara sirve para localizar la carga desde lejos, pero el último ajuste antes de recogerla lo hace el lidar. Con ese ajuste, las recogidas de palés pasaron del 75 % al 100 % y las de carros, del 45 % al 100 %.</li>
+          <li><strong>Los robots saben dónde están.</strong> El mapa que dibujan coincide casi por completo con la nave real, y su posición estimada se desvía apenas unos milímetros. Guiándose solo por las ruedas, el error llegaba a más de un metro.</li>
+          <li><strong>Avisos antes de la avería.</strong> El modelo de mantenimiento detecta 84 de cada 100 averías con unos 16 minutos de margen y casi sin falsas alarmas. Unas reglas de umbral fijo se quedaban en 61.</li>
         </ul>
       </section>
 
       <section id="ia">
         <h2>La IA que no ganó</h2>
-        <p>El despachador basado en IA parte de una regla de prioridades clásica a la que se suma una pequeña red de corrección (unos 1200 parámetros), entrenada con estrategias evolutivas sobre métricas de turno completo en un simulador rápido de la planta. Probé primero con PPO y enmascaramiento de acciones, pero con la capacidad de CPU disponible empeoraba la política base.</p>
-        <p>En ese simulador simplificado reduce el plazo medio a la mitad (×0,51) y el p95 a menos de la mitad (×0,47) frente a FIFO. Sin embargo, al pasar a la simulación completa —donde el ritmo lo marcan las esperas por personas y cruces—, empata en la práctica con la regla clásica: 46,1 frente a 47,1 entregas por hora (una diferencia estadísticamente no significativa). Reentrenarlo en un entorno más fiel tampoco cambió el resultado.</p>
+        <p>El despachador con IA parte de una regla de prioridades clásica y le añade una pequeña red neuronal que la corrige. La entrené simulando muchos turnos completos en una versión rápida y simplificada del almacén. Antes lo intenté con aprendizaje por refuerzo, pero acababa funcionando peor que la regla de partida.</p>
+        <p>En el simulador rápido los resultados eran muy buenos: los pedidos tardaban la mitad que con la regla clásica. En el almacén completo, en cambio, la ventaja desapareció, porque allí lo que más retrasa es esperar a que pase una persona o a que se libere un cruce, y eso no lo arregla un mejor reparto. Acabó en 46,1 entregas por hora frente a 47,1, una diferencia que entra dentro del ruido, y reentrenarlo en un entorno más realista no cambió nada. Me quedo con la lección: lo que funciona en un modelo simplificado hay que comprobarlo siempre en el sistema completo.</p>
       </section>
 
       <section id="fallos">
         <h2>Limitaciones</h2>
         <ul>
-          <li><strong>Datos sintéticos.</strong> Tanto el detector visual como el mantenimiento predictivo se entrenan con datos generados por el propio simulador y gráficos sencillos. Llevarlo a un almacén real requeriría imágenes reales etiquetadas y telemetría de averías reales.</li>
-          <li><strong>Seguridad emulada.</strong> Las zonas de seguridad imitan el comportamiento de un escáner láser, pero no equivalen a una función certificada (PL d). En simulación, los robots llegan a pasar a unos 12 cm de una persona, una distancia menor de la que permitiría una planta real.</li>
-          <li><strong>Subconjunto de VDA 5050.</strong> Implementa navegación libre (órdenes con <em>base</em> y <em>horizon</em>, acciones de transporte y recarga de batería, acciones instantáneas, estado y conexión), pero no incluye zonas, corredores ni trayectorias NURBS.</li>
-          <li><strong>Puente ROS 2 experimental.</strong> Expone lidar, odometría y comandos de velocidad; de momento solo se ha probado con <code>slam_toolbox</code> y Nav2 sobre un único robot.</li>
+          <li><strong>Datos sintéticos.</strong> La visión y el mantenimiento aprenden de datos generados por el propio simulador. Para llevarlo a un almacén real harían falta imágenes y registros de averías reales.</li>
+          <li><strong>La seguridad es una imitación.</strong> Las zonas de frenado se comportan como las de un escáner de seguridad, pero no están certificadas, y en simulación un robot todavía puede pasar a unos 12 cm de una persona, más cerca de lo que se aceptaría en una nave real.</li>
+          <li><strong>VDA 5050 incompleto.</strong> Cubre lo necesario para mover los robots, cargar, descargar y recargar batería, pero no las partes más avanzadas del estándar, como zonas o corredores.</li>
+          <li><strong>ROS 2, en pruebas.</strong> Hay un puente experimental para conectarlo con ROS 2, el ecosistema habitual en robótica, aunque de momento solo se ha probado con un robot.</li>
         </ul>
       </section>
     </div>
