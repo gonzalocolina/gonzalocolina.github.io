@@ -46,16 +46,27 @@
 
       <section id="architecture">
         <h2>How it works</h2>
-        <ol class="flow" aria-label="OpenFleetAGV architecture">
-          <li><span class="step"><b>Simulator</b><small>hall · people · orders</small></span></li>
-          <li><span class="step"><b>Sensors</b><small>wheels · lidar · camera</small></span></li>
-          <li><span class="step"><b>Robot software</b><small>map · vision · safety</small></span></li>
-          <li><span class="step step--accent"><b>VDA 5050</b><small>MQTT</small></span></li>
-          <li><span class="step"><b>Fleet manager</b><small>traffic · orders · failures</small></span></li>
-          <li><span class="step"><b>Web dashboard</b><small>React</small></span></li>
-        </ol>
+        <div class="sysmap" role="group" aria-label="How the parts of OpenFleetAGV talk to each other">
+          <div class="sysmap__node"><span>Simulator</span><b>The hall</b><p>People, forklifts, trucks and a steady stream of orders.</p></div>
+          <div class="sysmap__link">
+            <span class="sysmap__msg"><b>sensors</b>wheels · lidar · camera<i class="sysmap__arrow" aria-hidden="true"></i></span>
+            <span class="sysmap__msg sysmap__msg--back"><i class="sysmap__arrow" aria-hidden="true"></i><b>motors</b>speed</span>
+          </div>
+          <div class="sysmap__node sysmap__node--stack"><span>Onboard</span><b>Robots</b><p>Find themselves on the map, recognise the load and brake for obstacles.</p><i aria-label="six robots">×6</i></div>
+          <div class="sysmap__link sysmap__link--accent">
+            <span class="sysmap__proto">VDA 5050 · MQTT</span>
+            <span class="sysmap__msg sysmap__msg--back"><b>orders</b>route and task<i class="sysmap__arrow" aria-hidden="true"></i></span>
+            <span class="sysmap__msg"><i class="sysmap__arrow" aria-hidden="true"></i><b>state</b>position · battery</span>
+          </div>
+          <div class="sysmap__node"><span>Control</span><b>Fleet manager</b><p>Assigns orders, directs traffic and watches for breakdowns.</p></div>
+          <div class="sysmap__link sysmap__link--down">
+            <span class="sysmap__msg"><i class="sysmap__arrow" aria-hidden="true"></i><b>live</b></span>
+          </div>
+          <div class="sysmap__node sysmap__panel"><span>Browser</span><b>Web dashboard</b><p>The hall, the indicators and each robot’s camera.</p></div>
+          <p class="sysmap__note">Each box is a separate program. They only talk through messages, just as in a real installation.</p>
+        </div>
         <ul>
-          <li><strong>Every piece runs on its own.</strong> The simulator, the robots and the fleet manager are separate programs that only talk through messages, as in a real installation. The robots can’t peek inside the simulator: they only know what a real robot would, which is what their wheels, lidar and camera tell them.</li>
+          <li><strong>The robots don’t cheat.</strong> They can’t peek inside the simulator: they only know what a real robot would, which is what their wheels, lidar and camera tell them.</li>
           <li><strong>Robots find their own way.</strong> They first drive around the hall to draw a map, then locate themselves on it while following their route, braking earlier the faster they go.</li>
           <li><strong>A camera to find the load.</strong> A lightweight detector recognises pallets, carts, people, forklifts and other robots, and works out how far away the load is and how it is turned, so the robot can line up to pick it up.</li>
           <li><strong>Traffic without gridlock.</strong> The fleet manager lays the hall out as one-way lanes, lets only one robot at a time through corners and junctions, plans each route knowing where the others will be and, if a message gets lost on the way, sends it again.</li>

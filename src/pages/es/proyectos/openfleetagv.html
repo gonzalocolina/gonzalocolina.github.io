@@ -46,16 +46,27 @@
 
       <section id="arquitectura">
         <h2>Cómo funciona</h2>
-        <ol class="flow" aria-label="Arquitectura de OpenFleetAGV">
-          <li><span class="step"><b>Simulador</b><small>nave · personas · pedidos</small></span></li>
-          <li><span class="step"><b>Sensores</b><small>ruedas · lidar · cámara</small></span></li>
-          <li><span class="step"><b>Software del robot</b><small>mapa · visión · seguridad</small></span></li>
-          <li><span class="step step--accent"><b>VDA 5050</b><small>MQTT</small></span></li>
-          <li><span class="step"><b>Gestor de flota</b><small>tráfico · pedidos · averías</small></span></li>
-          <li><span class="step"><b>Panel web</b><small>React</small></span></li>
-        </ol>
+        <div class="sysmap" role="group" aria-label="Cómo se comunican las partes de OpenFleetAGV">
+          <div class="sysmap__node"><span>Simulador</span><b>La nave</b><p>Personas, carretillas, camiones y pedidos que no paran de llegar.</p></div>
+          <div class="sysmap__link">
+            <span class="sysmap__msg"><b>sensores</b>ruedas · lidar · cámara<i class="sysmap__arrow" aria-hidden="true"></i></span>
+            <span class="sysmap__msg sysmap__msg--back"><i class="sysmap__arrow" aria-hidden="true"></i><b>motores</b>velocidad</span>
+          </div>
+          <div class="sysmap__node sysmap__node--stack"><span>A bordo</span><b>Robots</b><p>Se sitúan en el mapa, reconocen la carga y frenan ante obstáculos.</p><i aria-label="seis robots">×6</i></div>
+          <div class="sysmap__link sysmap__link--accent">
+            <span class="sysmap__proto">VDA 5050 · MQTT</span>
+            <span class="sysmap__msg sysmap__msg--back"><b>órdenes</b>ruta y tarea<i class="sysmap__arrow" aria-hidden="true"></i></span>
+            <span class="sysmap__msg"><i class="sysmap__arrow" aria-hidden="true"></i><b>estado</b>posición · batería</span>
+          </div>
+          <div class="sysmap__node"><span>Central</span><b>Gestor de flota</b><p>Reparte los pedidos, dirige el tráfico y vigila las averías.</p></div>
+          <div class="sysmap__link sysmap__link--down">
+            <span class="sysmap__msg"><i class="sysmap__arrow" aria-hidden="true"></i><b>en directo</b></span>
+          </div>
+          <div class="sysmap__node sysmap__panel"><span>Navegador</span><b>Panel web</b><p>La nave, los indicadores y la cámara de cada robot.</p></div>
+          <p class="sysmap__note">Cada caja es un programa independiente. Solo se comunican por mensajes, igual que en una instalación real.</p>
+        </div>
         <ul>
-          <li><strong>Cada pieza va por separado.</strong> El simulador, los robots y el gestor de flota son programas independientes que solo se comunican por mensajes, como en una instalación real. Los robots no pueden mirar dentro del simulador: solo saben lo que sabría un robot de verdad, es decir, lo que les cuentan sus ruedas, su lidar y su cámara.</li>
+          <li><strong>Los robots no hacen trampa.</strong> No pueden mirar dentro del simulador: solo saben lo que sabría un robot de verdad, es decir, lo que les cuentan sus ruedas, su lidar y su cámara.</li>
           <li><strong>Los robots se orientan solos.</strong> Primero recorren la nave para dibujar un mapa y después se sitúan sobre él mientras siguen su ruta, frenando antes cuanto más deprisa van.</li>
           <li><strong>Una cámara para encontrar la carga.</strong> Un detector ligero reconoce palés, carros, personas, carretillas y otros robots, y calcula a qué distancia está la carga y cómo está girada para poder acercarse a recogerla.</li>
           <li><strong>Tráfico sin atascos.</strong> El gestor organiza la nave en carriles de sentido único, deja pasar a un solo robot a la vez por esquinas y cruces, planifica cada ruta teniendo en cuenta por dónde irán los demás y, si un mensaje se pierde por el camino, lo vuelve a enviar.</li>
