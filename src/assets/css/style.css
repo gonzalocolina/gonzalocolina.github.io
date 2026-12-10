@@ -68,7 +68,10 @@
   --font: "Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --wrap: 100rem;
+  /* hasta 1920 px el contenido se queda en 1600 px; en monitores más anchos
+     crece con la mitad del espacio sobrante, hasta 1920 px, para que los
+     márgenes no se coman la pantalla */
+  --wrap: clamp(100rem, 100rem + (100vw - 120rem) / 2, 120rem);
   --gutter: clamp(1.25rem, 3.6vw, 3.5rem);
   --header: 4.25rem;
   --radius: 20px;
@@ -2822,11 +2825,10 @@ caption {
 .case-media {
   animation: rise 1s 0.45s var(--ease-out) both;
 }
-/* gráficos y figuras no crecen sin límite en pantallas anchas */
+/* gráficos, figuras y vídeos no crecen sin límite en pantallas anchas
+   y se centran en el contenedor */
 .case-media > * {
   max-width: 72rem;
-}
-.case-media > .media--video {
   margin-inline: auto;
 }
 .facts dt,
