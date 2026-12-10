@@ -19,7 +19,7 @@ const T = {
     sub: "fullstack · inteligencia artificial",
     log: [
       ["cargando experiencia", "ok"],
-      ["compilando 5 proyectos", "ok"],
+      ["compilando 6 proyectos", "ok"],
       ["entrenando red neuronal", "ok"],
       ["ejecutando inferencia", "ok"],
       ["candidato detectado", "0.99"],
@@ -33,7 +33,7 @@ const T = {
     sub: "full-stack · artificial intelligence",
     log: [
       ["loading experience", "ok"],
-      ["compiling 5 projects", "ok"],
+      ["compiling 6 projects", "ok"],
       ["training neural network", "ok"],
       ["running inference", "ok"],
       ["candidate detected", "0.99"],

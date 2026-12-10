@@ -40,7 +40,7 @@
     <div class="prose">
       <section id="problem">
         <h2>Problem</h2>
-        <p>I wanted to understand how a fleet of warehouse robots is really coordinated, and to try ideas without having one at hand. The existing options don’t help much: commercial fleet managers only work with their own brand of robots, 3D simulators need a powerful machine and a lot of setup to move a handful of robots, and simple simulators skip exactly the hard parts: a robot knowing where it is, lining up under a pallet, stopping for a person, or not getting stuck at a junction.</p>
+        <p>I wanted to understand how a fleet of warehouse robots is really coordinated, and to try ideas without having one at hand. The existing options don’t help much: commercial fleet managers only work with their own brand of robots, 3D simulators need a powerful machine and a lot of setup to move four robots, and simple simulators skip exactly the hard parts: a robot knowing where it is, lining up under a pallet, stopping for a person, or not getting stuck at a junction.</p>
         <p>So I built my own: a warehouse with the problems of a real one, where every change can be measured and repeated under the same conditions.</p>
       </section>
 
@@ -52,7 +52,7 @@
             <span class="sysmap__msg"><b>sensors</b>wheels · lidar · camera<i class="sysmap__arrow" aria-hidden="true"></i></span>
             <span class="sysmap__msg sysmap__msg--back"><i class="sysmap__arrow" aria-hidden="true"></i><b>motors</b>speed</span>
           </div>
-          <div class="sysmap__node sysmap__node--stack"><span>Onboard</span><b>Robots</b><p>Find themselves on the map, recognise the load and brake for obstacles.</p><i aria-label="six robots">×6</i></div>
+          <div class="sysmap__node sysmap__node--stack"><span>Onboard</span><b>Robots</b><p>Locate themselves on the map, recognise the load and brake for obstacles.</p><i aria-label="six robots">×6</i></div>
           <div class="sysmap__link sysmap__link--accent">
             <span class="sysmap__proto">VDA 5050 · MQTT</span>
             <span class="sysmap__msg sysmap__msg--back"><b>orders</b>route and task<i class="sysmap__arrow" aria-hidden="true"></i></span>
