@@ -2826,6 +2826,9 @@ caption {
 .case-media > * {
   max-width: 72rem;
 }
+.case-media > .media--video {
+  margin-inline: auto;
+}
 .facts dt,
 .toc p,
 .arch__col > p {
