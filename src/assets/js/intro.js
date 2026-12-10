@@ -8,7 +8,7 @@ const root = document.documentElement;
 const BG = "#0c0a09";
 const ACCENT = "#ff7a2f";
 const K = 0.3;
-const HOLD = 3000;
+const HOLD = 2000;
 
 const T = {
   es: {
