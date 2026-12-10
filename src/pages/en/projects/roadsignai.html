@@ -23,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video roadsignai | Two stretches of motorway at dusk: every sign appears with its DGT code and how sure the model is, and the label stays steady while the sign is in view.}}
+    {{video roadsignai | Two stretches of motorway at dusk: every sign appears with its DGT code and the model’s confidence score, and the label stays steady while the sign is in view.}}
   </div>
 
   <div class="wrap case-body">
@@ -48,17 +48,17 @@
       <section id="approach">
         <h2>How it works</h2>
         <ol class="pipeline" aria-label="What happens to each frame">
-          <li><span>01</span><b>Video</b><p>Every frame from a dashcam.</p></li>
-          <li class="is-accent"><span>02</span><b>Detector</b><p>Finds the signs and says which of 40 types each one is.</p></li>
-          <li><span>03</span><b>Limit reader</b><p>Reads the number on speed signs a second time.</p></li>
-          <li><span>04</span><b>Tracking</b><p>Follows each sign across frames so its label doesn’t flicker.</p></li>
+          <li><span>01</span><b>Video (1080p)</b><p>Each original frame from the dashcam.</p></li>
+          <li class="is-accent"><span>02</span><b>Detector (480p)</b><p>Runs on a downscaled frame for speed and locates signs across 40 classes.</p></li>
+          <li><span>03</span><b>Reader (1080p crop)</b><p>Crops the sign from the original 1080p frame to read the speed limit.</p></li>
+          <li><span>04</span><b>Tracking</b><p>Follows each sign across frames to keep its label steady.</p></li>
         </ol>
         <ul>
           <li><strong>Which signs it knows.</strong> I picked 40 signs that are common in Spain: speed limits from 20 to 120, priority, prohibitions, warnings, mandatory signs and information signs. It doesn’t try to cover the whole catalogue.</li>
           <li><strong>Real photos.</strong> I started from photos of German roads and Spanish photos from the University of Alcalá, which I labelled for the project, and gave them their Spanish codes. Later I added a Slovenian set with several thousand more images.</li>
-          <li><strong>Fake signs that really help.</strong> Some signs hardly appear in photos, like the 90 limit. To cover them, a generator places the official catalogue drawings on road photos, with perspective, shadows and blur. More than half of the training images are made this way.</li>
-          <li><strong>A clean test.</strong> Photos from the same stretch of road always go to the same group, so the model is never tested on images almost identical to the ones it trained on.</li>
-          <li><strong>A second model for the numbers.</strong> The detector found speed signs well but mixed up 80 with 60 or 30 with 50: the digits on Spanish signs are rounder than on German ones. A small model reads the number again from a sharp crop of the sign.</li>
+          <li><strong>Synthetic data for rare classes.</strong> Some signs hardly appear in photos, like the 90 limit. To cover them, a generator places the official catalogue pictograms onto road photos, with perspective, shadows and blur. More than half of the training images are generated this way.</li>
+          <li><strong>Leak-free evaluation.</strong> Photos from the same stretch of road always go into the same split, so the model is never evaluated on images almost identical to the ones it trained on.</li>
+          <li><strong>480p detection, 1080p crop reading.</strong> The detector runs on the video downscaled to 480p to stay fast on a laptop, but at that resolution it mixed up similar digits (80 with 60, or 30 with 50, since Spanish sign digits are rounder than German ones). Whenever it finds a speed-limit sign, the pipeline extracts the crop directly from the original 1080p frame and passes it to a lightweight second model (MobileNetV3), which reads the number at full detail without slowing down the whole frame.</li>
           <li><strong>Steady labels.</strong> Each sign is followed from frame to frame and its name is decided by a vote, so it doesn’t change suddenly or flicker.</li>
         </ul>
       </section>
@@ -103,7 +103,7 @@
         <ul>
           <li><strong>Very distant signs.</strong> When a sign takes up only a few pixels, the detector and the reader fail more often.</li>
           <li><strong>Occasional mix-ups.</strong> A 40 painted on the road can be taken for a speed-limit sign.</li>
-          <li><strong>A Spanish test close to the training data.</strong> The Spanish test photos come from the same photo campaigns as the training ones. It still needs checking on video from a different camera.</li>
+          <li><strong>Spanish test set close to training data.</strong> The Spanish test photos come from the same photo campaigns as the training ones. It still needs checking on video from a different camera.</li>
           <li><strong>Partial catalogue.</strong> It knows 40 of the most common signs, not the whole DGT catalogue.</li>
           <li><strong>Not yet tried on small devices.</strong> The model size is meant for small hardware like the kind that would go in a car, but I haven’t tested it on any yet.</li>
         </ul>
@@ -121,7 +121,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="More projects">
-    <a href="@optiline"><span>Previous</span><strong>← Optiline</strong></a>
-    <a href="@openfleetagv"><span>Next project</span><strong>OpenFleetAGV →</strong></a>
+    <a href="@openfleetagv"><span>Previous</span><strong>← OpenFleetAGV</strong></a>
+    <a href="@optiline"><span>Next project</span><strong>Optiline →</strong></a>
   </nav>
 </article>

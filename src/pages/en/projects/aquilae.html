@@ -16,7 +16,7 @@
       <div><dt>My role</dt><dd>All development: game, question editor and deployment</dd></div>
       <div><dt>Idea and validation</dt><dd>Teaching design, questions and classroom testing: Juan Pérez González, within the University of Valladolid’s <a href="https://philid.uva.es/pid_philhum_games_plus/"><em>PhilHum-Games+</em></a> teaching research project</dd></div>
       <div><dt>Tech</dt><dd>Framework-free HTML, CSS and JavaScript, Leaflet, Turf.js, GitHub Actions</dd></div>
-      <div><dt>Context</dt><dd>Master’s thesis for a Master’s in Education</dd></div>
+      <div><dt>Context</dt><dd>Juan Pérez González’s Master’s thesis in Education</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--primary" href="https://gonzalocolina.github.io/Aquilae/">Play online</a>
@@ -40,7 +40,7 @@
         <li><a href="#rules">How it is played</a></li>
         <li><a href="#approach">Technical decisions</a></li>
         <li><a href="#screens">Screens</a></li>
-        <li><a href="#limits">Limits</a></li>
+        <li><a href="#limits">Limitations</a></li>
       </ol>
     </nav>
     <div class="prose">
@@ -64,7 +64,7 @@
         <h2>Technical decisions</h2>
         <ul>
           <li><strong>One HTML file per tool, no build step.</strong> It works by opening it in a browser, with no server or database. That fits school computers best.</li>
-          <li><strong>A real map.</strong> Leaflet with the Roman provinces as GeoJSON from <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
+          <li><strong>A real historical map.</strong> Uses Leaflet with the Roman provinces as GeoJSON from <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
           <li><strong>Computed, not hand-written, adjacency.</strong> Turf.js works out which provinces share a border from their outlines. Sea routes are drawn as curves and checked so they never cross land.</li>
           <li><strong>JSON question banks validated on load.</strong> Format, required fields and duplicate IDs are checked. The editor creates, duplicates and validates banks without touching JSON; the sample bank has 249 questions about Rome.</li>
           <li><strong>Games that span several lessons.</strong> A game is saved to a file and resumed in the next session. The teacher can adjust the troops of any province.</li>
@@ -83,7 +83,7 @@
       </section>
 
       <section id="limits">
-        <h2>Limits</h2>
+        <h2>Limitations</h2>
         <ul>
           <li><strong>One device.</strong> Having no server keeps everything simple, but the game is played on a single screen (usually the projector), not on each team’s phone.</li>
           <li><strong>The teacher referees.</strong> Answers are not marked automatically: questions are open-ended and the teacher decides whether each answer is right or wrong.</li>
@@ -93,7 +93,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="More projects">
-    <a href="@tfg"><span>Previous</span><strong>← Real-time events platform</strong></a>
-    <a href="@pasos"><span>Next project</span><strong>Pasos de María →</strong></a>
+    <a href="@pasos"><span>Previous</span><strong>← Pasos de María</strong></a>
+    <a href="@openfleetagv"><span>Back to the start</span><strong>OpenFleetAGV →</strong></a>
   </nav>
 </article>

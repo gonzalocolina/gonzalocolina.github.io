@@ -23,7 +23,7 @@
   </header>
 
   <div class="wrap case-media">
-    {{video roadsignai | Dos tramos de autovía al atardecer: cada señal aparece con su código DGT y la seguridad del modelo, y la etiqueta se mantiene estable mientras la señal está a la vista.}}
+    {{video roadsignai | Dos tramos de autovía al atardecer: cada señal aparece con su código DGT y la confianza del modelo, y la etiqueta se mantiene estable mientras la señal está a la vista.}}
   </div>
 
   <div class="wrap case-body">
@@ -48,17 +48,17 @@
       <section id="enfoque">
         <h2>Cómo funciona</h2>
         <ol class="pipeline" aria-label="Qué pasa con cada fotograma">
-          <li><span>01</span><b>Vídeo</b><p>Cada fotograma de una cámara de salpicadero.</p></li>
-          <li class="is-accent"><span>02</span><b>Detector</b><p>Encuentra las señales y dice cuál es cada una entre 40 tipos.</p></li>
-          <li><span>03</span><b>Lector de límites</b><p>Vuelve a leer el número de las señales de velocidad.</p></li>
-          <li><span>04</span><b>Seguimiento</b><p>Sigue cada señal entre fotogramas para que la etiqueta no baile.</p></li>
+          <li><span>01</span><b>Vídeo (1080p)</b><p>Cada fotograma original de la cámara de salpicadero.</p></li>
+          <li class="is-accent"><span>02</span><b>Detector (480p)</b><p>Analiza una versión reducida para ir rápido y localizar las señales entre 40 tipos.</p></li>
+          <li><span>03</span><b>Lector (recorte 1080p)</b><p>Recorta la señal del fotograma original en 1080p y lee el límite de velocidad.</p></li>
+          <li><span>04</span><b>Seguimiento</b><p>Sigue cada señal entre fotogramas para estabilizar la etiqueta.</p></li>
         </ol>
         <ul>
           <li><strong>Qué señales reconoce.</strong> Elegí 40 señales habituales en España: límites de 20 a 120, prioridad, prohibiciones, peligros, obligaciones e indicaciones. No pretende cubrir todo el catálogo.</li>
           <li><strong>Fotos reales.</strong> Partí de fotos de carreteras alemanas y de fotos españolas de la Universidad de Alcalá, que etiqueté para el proyecto, y les asigné los códigos españoles. Después sumé un conjunto esloveno con varios miles de imágenes más.</li>
-          <li><strong>Señales de mentira que ayudan de verdad.</strong> Algunas señales casi no aparecen en las fotos, como el límite de 90. Para cubrirlas, un generador coloca los dibujos oficiales del catálogo sobre fotos de carretera, con perspectiva, sombras y desenfoque. Más de la mitad de las imágenes de entrenamiento son de este tipo.</li>
-          <li><strong>Un examen limpio.</strong> Las fotos de un mismo tramo de carretera van siempre al mismo grupo, para que el modelo no se examine con imágenes casi idénticas a las que ya vio al entrenar.</li>
-          <li><strong>Un segundo modelo para los números.</strong> El detector encontraba bien las señales de velocidad, pero confundía el 80 con el 60 o el 30 con el 50: los números de las señales españolas son más redondeados que los alemanes. Un modelo pequeño vuelve a leer el número sobre un recorte nítido de la señal.</li>
+          <li><strong>Datos sintéticos para las clases menos frecuentes.</strong> Algunas señales casi no aparecen en las fotos, como el límite de 90. Para cubrirlas, un generador coloca los pictogramas oficiales del catálogo sobre fotos de carretera, con perspectiva, sombras y desenfoque. Más de la mitad de las imágenes de entrenamiento son de este tipo.</li>
+          <li><strong>Evaluación sin fuga de datos.</strong> Las fotos de un mismo tramo de carretera van siempre al mismo grupo, para que el modelo no se evalúe con imágenes casi idénticas a las que vio al entrenar.</li>
+          <li><strong>Detección en 480p, lectura sobre recorte en 1080p.</strong> El detector trabaja sobre el vídeo reescalado a 480p para mantener una ejecución ágil en un portátil, pero a esa resolución confundía dígitos parecidos (80 con 60 o 30 con 50, ya que la tipografía española es más redondeada que la alemana). Cuando detecta una señal de velocidad, el sistema extrae su recorte directamente del fotograma original en 1080p y se lo pasa a un segundo modelo ligero (MobileNetV3), que lee el número con todo el detalle sin penalizar la velocidad global.</li>
           <li><strong>Etiquetas estables.</strong> Cada señal se sigue de un fotograma a otro y su nombre se decide por votación, así no cambia de golpe ni parpadea.</li>
         </ul>
       </section>
@@ -94,7 +94,7 @@
         </figure>
         <ul>
           <li><strong>Un modelo más grande compensa.</strong> Pasar del modelo más pequeño al siguiente tamaño mejoraba mucho la precisión. Subir la resolución ayudaba menos, aunque sí con las señales lejanas.</li>
-          <li><strong>Una cifra que retiré.</strong> Un sistema en dos pasos parecía acertar el 95 % de las señales. Al revisar los datos vi que una parte se había entrenado con fotos de las mismas señales que luego servían de examen. El número estaba inflado y lo descarté.</li>
+          <li><strong>Una cifra que retiré.</strong> Un sistema en dos pasos parecía acertar el 95 % de las señales. Al revisar los datos vi que una parte se había entrenado con fotos de las mismas señales que luego servían de prueba. El número estaba inflado y lo descarté.</li>
         </ul>
       </section>
 
@@ -103,7 +103,7 @@
         <ul>
           <li><strong>Señales muy lejanas.</strong> Cuando una señal ocupa muy pocos píxeles, el detector y el lector fallan más.</li>
           <li><strong>Confusiones puntuales.</strong> Un 40 pintado en el asfalto puede tomarse por una señal de límite.</li>
-          <li><strong>Un examen español parecido al entrenamiento.</strong> Las fotos españolas de prueba vienen de las mismas campañas que las de entrenamiento. Falta comprobarlo con vídeo grabado con otra cámara.</li>
+          <li><strong>Conjunto de prueba español cercano al entrenamiento.</strong> Las fotos españolas de prueba vienen de las mismas campañas que las de entrenamiento. Falta comprobarlo con vídeo grabado con otra cámara.</li>
           <li><strong>Catálogo parcial.</strong> Reconoce 40 de las señales más habituales, no todo el catálogo de la DGT.</li>
           <li><strong>Sin probar en dispositivos pequeños.</strong> El tamaño del modelo está pensado para equipos pequeños como los que irían en un coche, pero todavía no lo he probado en ninguno.</li>
         </ul>
@@ -121,7 +121,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="Más proyectos">
-    <a href="@optiline"><span>Anterior</span><strong>← Optiline</strong></a>
-    <a href="@openfleetagv"><span>Siguiente proyecto</span><strong>OpenFleetAGV →</strong></a>
+    <a href="@openfleetagv"><span>Anterior</span><strong>← OpenFleetAGV</strong></a>
+    <a href="@optiline"><span>Siguiente proyecto</span><strong>Optiline →</strong></a>
   </nav>
 </article>

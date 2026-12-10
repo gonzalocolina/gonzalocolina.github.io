@@ -58,7 +58,7 @@
         <h2>How the engine works</h2>
         <p>A chess engine does two things: it <strong>searches</strong>, exploring millions of possible moves ahead, and it <strong>evaluates</strong>, deciding who is better in each position it reaches.</p>
         <p>The search follows the pattern of modern engines: it looks at the most promising moves first and soon abandons the ones that lead nowhere, so it gets much further in the same time. Each of those techniques can be switched on and off on its own, to measure how much it really adds.</p>
-        <p>Evaluation is done by an NNUE neural network, the same approach the strongest engines use. Its trick is that when a piece moves, it only recomputes what changed, not the whole position. I tuned it so all its maths fits in small numbers, which means judging a position takes just a few tens of nanoseconds.</p>
+        <p>Evaluation is done by an NNUE neural network, the same approach the strongest engines use. The key is that when a piece moves, it only recomputes what changed, not the whole position. I quantised it so all its calculations use small integers, which means evaluating a position takes just a few tens of nanoseconds.</p>
       </section>
 
       <section id="training">
@@ -72,7 +72,7 @@
         <h2>What the numbers show</h2>
         <p>The chart above sums up the games against Stockfish 18 limited to different levels, at 100 ms per move and with balanced openings. Optiline clearly beats the 2600 and 2900 levels and is almost level with the highest setting Stockfish allows (3190). That gives a strength of roughly <strong>3100 Elo</strong>.</p>
         <p>That said, it isn’t a FIDE rating and can’t be compared with a human player’s: it is a fixed scale for checking whether the engine improves from one version to the next. Against unlimited Stockfish it is still far behind, though it now gets draws and the odd win, where the previous network lost almost everything.</p>
-        <p>I’m now working on the next version. Since the new network changed how the engine plays, I re-tuned dozens of search settings automatically over thousands of games, which has already added about 7 Elo.</p>
+        <p>For version 0.13, since the new network changed how the engine plays, I re-tuned dozens of search parameters automatically over thousands of games, adding about 7 Elo.</p>
       </section>
 
       <section id="browser">
@@ -103,7 +103,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="More projects">
-    <a href="@home#projects"><span>Back</span><strong>All projects</strong></a>
-    <a href="@roadsignai"><span>Next project</span><strong>RoadSignAI →</strong></a>
+    <a href="@roadsignai"><span>Previous</span><strong>← RoadSignAI</strong></a>
+    <a href="@tfg"><span>Next project</span><strong>Events platform · Marvel Champions →</strong></a>
   </nav>
 </article>

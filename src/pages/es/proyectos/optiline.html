@@ -58,7 +58,7 @@
         <h2>Cómo funciona el motor</h2>
         <p>Un motor de ajedrez hace dos cosas: <strong>buscar</strong>, es decir, explorar millones de jugadas posibles por delante, y <strong>valorar</strong>, es decir, decidir quién va mejor en cada posición que encuentra.</p>
         <p>La búsqueda sigue el esquema de los motores modernos: mira primero las jugadas más prometedoras y abandona pronto las que no llevan a nada, así que con el mismo tiempo llega mucho más lejos. Cada una de esas técnicas se puede activar y desactivar por separado, para medir cuánto aporta de verdad.</p>
-        <p>La valoración la hace una red neuronal de tipo NNUE, el mismo enfoque que usan los motores más fuertes. Su gracia es que, cuando se mueve una pieza, solo recalcula lo que ha cambiado y no la posición entera. La ajusté para que todos sus cálculos cupieran en números pequeños, y gracias a eso valorar una posición le cuesta unas pocas decenas de nanosegundos.</p>
+        <p>La valoración la hace una red neuronal de tipo NNUE, el mismo enfoque que usan los motores más fuertes. La clave es que, cuando se mueve una pieza, solo recalcula lo que ha cambiado y no la posición entera. La cuanticé para que sus cálculos operen con enteros pequeños, y gracias a eso valorar una posición le cuesta unas pocas decenas de nanosegundos.</p>
       </section>
 
       <section id="entrenamiento">
@@ -72,7 +72,7 @@
         <h2>Qué dicen los números</h2>
         <p>El gráfico de arriba resume las partidas contra Stockfish 18 limitado a distintos niveles, con 100 ms por jugada y aperturas equilibradas. Optiline gana con claridad a los niveles 2600 y 2900 y queda casi empatado con el nivel más alto que permite Stockfish (3190). De ahí sale una fuerza aproximada de <strong>3100 Elo</strong>.</p>
         <p>Eso sí, no es un Elo FIDE ni se puede comparar con el de un jugador humano: es una regla fija para comprobar si el motor mejora de una versión a otra. Contra Stockfish sin límites sigue estando lejos, aunque ya le saca tablas y alguna victoria, cuando la red anterior lo perdía prácticamente todo.</p>
-        <p>Ahora trabajo en la siguiente versión. Como la red nueva cambió la forma de jugar del motor, volví a ajustar automáticamente decenas de parámetros de la búsqueda a base de miles de partidas, y eso ya suma unos 7 Elo más.</p>
+        <p>Para la versión 0.13, como la red nueva cambió la forma de jugar del motor, volví a ajustar automáticamente decenas de parámetros de la búsqueda a base de miles de partidas, sumando unos 7 Elo más.</p>
       </section>
 
       <section id="navegador">
@@ -103,7 +103,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="Más proyectos">
-    <a href="@home#proyectos"><span>Volver</span><strong>Todos los proyectos</strong></a>
-    <a href="@roadsignai"><span>Siguiente proyecto</span><strong>RoadSignAI →</strong></a>
+    <a href="@roadsignai"><span>Anterior</span><strong>← RoadSignAI</strong></a>
+    <a href="@tfg"><span>Siguiente proyecto</span><strong>Plataforma de eventos · Marvel Champions →</strong></a>
   </nav>
 </article>

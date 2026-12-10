@@ -1,7 +1,7 @@
 ---
 {
   "id": "tfg",
-  "title": "Real-time events platform (bachelor’s thesis)",
+  "title": "Events platform · Marvel Champions (bachelor’s thesis)",
   "description": "Case study of my bachelor’s thesis (9.7/10): a real-time platform built with Spring Boot, WebSockets and Vue 3 to run in-person games across many tables. 0 errors with 100 clients and a 12 ms p95.",
   "bodyClass": "case"
 }
@@ -10,7 +10,7 @@
   <header class="wrap case-head">
     <a class="crumb" href="@home#projects">← Projects</a>
     <span class="eyebrow">Bachelor’s thesis · Java · Spring Boot · Vue 3</span>
-    <h1>Real-time events platform</h1>
+    <h1>Events platform · Marvel Champions</h1>
     <p class="lead">A platform for running in-person games of Marvel Champions’ <em>Epic Multiplayer</em> mode. Each table keeps playing with physical cards, while the web app coordinates in real time what they all share: the villain’s health, the main scheme’s threat, the timer and cross-table cards.</p>
     <dl class="facts">
       <div><dt>My role</dt><dd>Thesis author: analysis, design, backend, frontend, testing and deployment</dd></div>
@@ -36,21 +36,21 @@
       <p>On this page</p>
       <ol>
         <li><a href="#problem">Problem</a></li>
-        <li><a href="#approach">Approach</a></li>
+        <li><a href="#approach">How it works</a></li>
         <li><a href="#screens">Screens</a></li>
         <li><a href="#results">Results</a></li>
-        <li><a href="#limits">Limits</a></li>
+        <li><a href="#limits">Limitations</a></li>
       </ol>
     </nav>
     <div class="prose">
       <section id="problem">
         <h2>Problem</h2>
         <p>In an epic Marvel Champions event, many tables play at once against the same villain. Each table deals damage, adds threat and triggers cards that affect other tables, and someone has to keep the global count without stopping play.</p>
-        <p>It needed shared state that updates instantly on every screen, a desktop interface for the organiser and a mobile one for each table, and a way to correct mistakes without losing the history.</p>
+        <p>The technical challenge was keeping a single shared state at low latency across dozens of concurrent devices, separating the organiser’s desktop workflow from each table’s mobile view, and allowing live corrections without losing the audit trail.</p>
       </section>
 
       <section id="approach">
-        <h2>Approach</h2>
+        <h2>How it works</h2>
         <div class="arch" role="group" aria-label="Architecture">
           <div class="arch__col">
             <p>Clients · Vue 3</p>
@@ -109,7 +109,7 @@
       </section>
 
       <section id="limits">
-        <h2>Limits</h2>
+        <h2>Limitations</h2>
         <ul>
           <li><strong>Local tests.</strong> They ran without network latency; a real deployment will show somewhat higher times.</li>
           <li><strong>Built for one event.</strong> File-based H2 makes deploying a single event with Docker very simple. For many concurrent events I would move to PostgreSQL.</li>
@@ -120,7 +120,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="More projects">
-    <a href="@openfleetagv"><span>Previous</span><strong>← OpenFleetAGV</strong></a>
-    <a href="@aquilae"><span>Next project</span><strong>Aquilae →</strong></a>
+    <a href="@optiline"><span>Previous</span><strong>← Optiline</strong></a>
+    <a href="@pasos"><span>Next project</span><strong>Pasos de María →</strong></a>
   </nav>
 </article>

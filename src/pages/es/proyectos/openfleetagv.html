@@ -40,7 +40,7 @@
     <div class="prose">
       <section id="problema">
         <h2>Problema</h2>
-        <p>Quería entender cómo se coordina de verdad una flota de robots de almacén y poder probar ideas sin tener una a mano. Las opciones que existen no ayudan mucho: los gestores comerciales solo funcionan con los robots de su marca, los simuladores 3D piden un equipo potente y mucha configuración para mover cuatro robots, y los simuladores sencillos se saltan justo lo difícil: que un robot sepa dónde está, que encaje bien bajo un palé, que frene ante una persona o que no se quede bloqueado en un cruce.</p>
+        <p>Quería entender cómo se coordina de verdad una flota de robots de almacén y poder probar ideas sin tener una a mano. Las opciones existentes no encajaban bien: los gestores comerciales solo funcionan con robots de su propia marca y los simuladores 3D exigen hardware potente y mucha configuración solo para mover cuatro unidades. Por otro lado, los simuladores ligeros suelen omitir justo lo difícil: que un robot sepa dónde está, encaje bajo un palé, frene ante una persona o evite bloqueos en un cruce.</p>
         <p>Así que construí el mío: un almacén con los problemas de uno real, donde cada cambio se puede medir y repetir en las mismas condiciones.</p>
       </section>
 
@@ -66,9 +66,9 @@
           <p class="sysmap__note">Cada caja es un programa independiente. Solo se comunican por mensajes, igual que en una instalación real.</p>
         </div>
         <ul>
-          <li><strong>Los robots no hacen trampa.</strong> No pueden mirar dentro del simulador: solo saben lo que sabría un robot de verdad, es decir, lo que les cuentan sus ruedas, su lidar y su cámara.</li>
+          <li><strong>Percepción realista, sin acceso al simulador.</strong> Los robots no pueden leer el estado interno del simulador: solo disponen de lo que tendría un robot real, es decir, las lecturas de sus ruedas, su lidar y su cámara.</li>
           <li><strong>Los robots se orientan solos.</strong> Primero recorren la nave para dibujar un mapa y después se sitúan sobre él mientras siguen su ruta, frenando antes cuanto más deprisa van.</li>
-          <li><strong>Una cámara para encontrar la carga.</strong> Un detector ligero reconoce palés, carros, personas, carretillas y otros robots, y calcula a qué distancia está la carga y cómo está girada para poder acercarse a recogerla.</li>
+          <li><strong>Una cámara para encontrar la carga.</strong> Un detector ligero reconoce palés, carros, personas, carretillas y otros robots, y estima la distancia y orientación de cada carga para alinearse al recogerla.</li>
           <li><strong>Tráfico sin atascos.</strong> El gestor organiza la nave en carriles de sentido único, deja pasar a un solo robot a la vez por esquinas y cruces, planifica cada ruta teniendo en cuenta por dónde irán los demás y, si un mensaje se pierde por el camino, lo vuelve a enviar.</li>
           <li><strong>Pedidos y averías.</strong> Para repartir el trabajo comparé una regla clásica (el pedido más antiguo para el robot libre más cercano) con un despachador entrenado con IA. Además, otros modelos vigilan los datos de cada robot para prever cuánta batería le queda y avisar antes de que se averíe.</li>
         </ul>
@@ -109,7 +109,7 @@
         <h2>Limitaciones</h2>
         <ul>
           <li><strong>Datos sintéticos.</strong> La visión y el mantenimiento aprenden de datos generados por el propio simulador. Para llevarlo a un almacén real harían falta imágenes y registros de averías reales.</li>
-          <li><strong>La seguridad es una imitación.</strong> Las zonas de frenado se comportan como las de un escáner de seguridad, pero no están certificadas, y en simulación un robot todavía puede pasar a unos 12 cm de una persona, más cerca de lo que se aceptaría en una nave real.</li>
+          <li><strong>Seguridad simulada, no certificada.</strong> Las zonas de frenado imitan el comportamiento de un escáner de seguridad, pero no están certificadas, y en simulación un robot todavía puede pasar a unos 12 cm de una persona, más cerca de lo que se aceptaría en una nave real.</li>
           <li><strong>VDA 5050 incompleto.</strong> Cubre lo necesario para mover los robots, cargar, descargar y recargar batería, pero no las partes más avanzadas del estándar, como zonas o corredores.</li>
           <li><strong>ROS 2, en pruebas.</strong> Hay un puente experimental para conectarlo con ROS 2, el ecosistema habitual en robótica, aunque de momento solo se ha probado con un robot.</li>
         </ul>
@@ -118,7 +118,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="Más proyectos">
-    <a href="@roadsignai"><span>Anterior</span><strong>← RoadSignAI</strong></a>
-    <a href="@tfg"><span>Siguiente proyecto</span><strong>Plataforma de eventos en tiempo real →</strong></a>
+    <a href="@home#proyectos"><span>Volver</span><strong>Todos los proyectos</strong></a>
+    <a href="@roadsignai"><span>Siguiente proyecto</span><strong>RoadSignAI →</strong></a>
   </nav>
 </article>

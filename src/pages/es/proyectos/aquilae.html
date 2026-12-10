@@ -16,7 +16,7 @@
       <div><dt>Mi papel</dt><dd>Desarrollo completo: juego, editor de preguntas y despliegue</dd></div>
       <div><dt>Idea y validación</dt><dd>Diseño didáctico, preguntas y pruebas en el aula: Juan Pérez González, dentro del Proyecto de Investigación Docente <a href="https://philid.uva.es/pid_philhum_games_plus/"><em>PhilHum-Games+</em></a> (UVa)</dd></div>
       <div><dt>Tecnologías</dt><dd>HTML, CSS y JavaScript sin framework, Leaflet, Turf.js, GitHub Actions</dd></div>
-      <div><dt>Contexto</dt><dd>Trabajo Fin de Máster del Máster en Educación</dd></div>
+      <div><dt>Contexto</dt><dd>Trabajo Fin de Máster en Educación de Juan Pérez González</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--primary" href="https://gonzalocolina.github.io/Aquilae/">Jugar online</a>
@@ -40,7 +40,7 @@
         <li><a href="#juego">Cómo se juega</a></li>
         <li><a href="#enfoque">Decisiones técnicas</a></li>
         <li><a href="#pantallas">Pantallas</a></li>
-        <li><a href="#limites">Límites</a></li>
+        <li><a href="#limites">Limitaciones</a></li>
       </ol>
     </nav>
     <div class="prose">
@@ -55,7 +55,7 @@
           <li>Se eligen de 2 a 4 equipos y se cargan las preguntas: un archivo propio o el banco de ejemplo.</li>
           <li>Las provincias se reparten al azar y cada una empieza con 3 tropas.</li>
           <li>En su turno, un equipo ataca desde una provincia con al menos 2 tropas a una vecina enemiga, por tierra o por mar. Se puede elegir en el mapa, que resalta los objetivos posibles, o en el panel lateral.</li>
-          <li>Sale una pregunta. El docente muestra la respuesta y marca si es un acierto (se conquista la provincia) o un fallo (la atacante se queda con 1 tropa).</li>
+          <li>Se muestra una pregunta. El docente revela la respuesta y marca si es un acierto (se conquista la provincia) o un fallo (la atacante se queda con 1 tropa).</li>
           <li>Gana quien conquiste todo el Imperio, o el equipo con más tropas si se acaban las preguntas.</li>
         </ol>
       </section>
@@ -64,7 +64,7 @@
         <h2>Decisiones técnicas</h2>
         <ul>
           <li><strong>Un archivo HTML por herramienta, sin compilación.</strong> Funciona abriéndolo en el navegador, sin servidor ni base de datos. Es lo que mejor encaja con los ordenadores de un centro educativo.</li>
-          <li><strong>Mapa real.</strong> Leaflet con las provincias romanas en GeoJSON de <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
+          <li><strong>Mapa histórico real.</strong> Utiliza Leaflet con las provincias romanas en GeoJSON de <a href="https://github.com/klokantech/roman-empire">klokantech/roman-empire</a>.</li>
           <li><strong>Vecindad calculada, no escrita a mano.</strong> Turf.js calcula qué provincias limitan entre sí a partir de sus fronteras. Las rutas marítimas se dibujan como curvas y se comprueba que no atraviesen tierra.</li>
           <li><strong>Preguntas en JSON validadas al cargar.</strong> Se comprueba el formato, los campos obligatorios y los identificadores repetidos. El editor permite crear, duplicar y validar bancos sin tocar JSON; el de ejemplo tiene 249 preguntas sobre Roma.</li>
           <li><strong>Partidas que duran varias clases.</strong> La partida se guarda en un archivo y se retoma en la siguiente sesión. El docente puede ajustar las tropas de cualquier provincia.</li>
@@ -83,7 +83,7 @@
       </section>
 
       <section id="limites">
-        <h2>Límites</h2>
+        <h2>Limitaciones</h2>
         <ul>
           <li><strong>Un solo dispositivo.</strong> No usar servidor simplifica todo, pero la partida se juega en una única pantalla (normalmente el proyector) y no en el móvil de cada equipo.</li>
           <li><strong>El docente arbitra.</strong> Las respuestas no se corrigen solas: las preguntas son abiertas y el docente decide si cada una es acierto o fallo.</li>
@@ -93,7 +93,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="Más proyectos">
-    <a href="@tfg"><span>Anterior</span><strong>← Plataforma de eventos en tiempo real</strong></a>
-    <a href="@pasos"><span>Siguiente proyecto</span><strong>Pasos de María →</strong></a>
+    <a href="@pasos"><span>Anterior</span><strong>← Pasos de María</strong></a>
+    <a href="@openfleetagv"><span>Volver al principio</span><strong>OpenFleetAGV →</strong></a>
   </nav>
 </article>

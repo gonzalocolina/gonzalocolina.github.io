@@ -45,7 +45,7 @@
     <div class="prose">
       <section id="problema">
         <h2>Problema</h2>
-        <p>Acercar la historia de María de Molina, reina de Castilla, y los lugares de Valladolid ligados a ella a públicos muy distintos: adultos, niños y grupos de clase con su profesor.</p>
+        <p>El objetivo era acercar la historia de María de Molina, reina de Castilla, y los lugares de Valladolid ligados a ella a públicos muy distintos: visitantes adultos, niños y grupos escolares con su profesor. El reto estaba en combinar una guía cultural sobre el terreno, una narrativa adaptada al público infantil y partidas interactivas en clase dentro de una misma aplicación móvil.</p>
       </section>
 
       <section id="funciones">
@@ -70,8 +70,8 @@
         <ul>
           <li><strong>Multijugador sin servidor propio.</strong> Cada móvil escucha los cambios de la partida en Firebase, así que todos ven lo mismo al instante sin tener que mantener un servidor.</li>
           <li><strong>Capas bien separadas.</strong> Cada pantalla solo habla con su ViewModel, y este con los repositorios. Así se puede cambiar de dónde vienen los datos sin tocar la interfaz.</li>
-          <li><strong>Fallos a la vista.</strong> Los errores que ocurren en los móviles de los usuarios llegan a un panel, para poder corregirlos aunque nadie los reporte.</li>
-          <li><strong>Mapas abiertos.</strong> Los mapas usan OpenStreetMap.</li>
+          <li><strong>Monitorización de fallos con Crashlytics.</strong> Los errores que ocurren en los dispositivos de los usuarios se registran automáticamente en Firebase Crashlytics, lo que permite diagnosticarlos y corregirlos aunque nadie los reporte.</li>
+          <li><strong>Mapas abiertos sin costes de licencia.</strong> Los mapas utilizan OpenStreetMap para evitar depender de cuotas de API de terceros y mantener la app ligera.</li>
         </ul>
       </section>
 
@@ -87,7 +87,7 @@
   </div>
 
   <nav class="wrap next-case" aria-label="Más proyectos">
-    <a href="@aquilae"><span>Anterior</span><strong>← Aquilae</strong></a>
-    <a href="@optiline"><span>Volver al principio</span><strong>Optiline →</strong></a>
+    <a href="@tfg"><span>Anterior</span><strong>← Plataforma de eventos · Marvel Champions</strong></a>
+    <a href="@aquilae"><span>Siguiente proyecto</span><strong>Aquilae →</strong></a>
   </nav>
 </article>
