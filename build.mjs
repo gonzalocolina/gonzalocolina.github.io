@@ -50,6 +50,151 @@ const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const hashOf = (buf) => createHash("sha256").update(buf).digest("hex").slice(0, 10);
 
+function minifyCss(src) {
+  const parts = [];
+  let buf = "";
+  const flush = () => {
+    if (!buf) return;
+    parts.push(
+      buf
+        .replace(/\s+/g, " ")
+        .replace(/\s*([{}:;,>])\s*/g, (m, c) => (c === ":" ? (m.startsWith(" ") ? " :" : ":") : c))
+        .replace(/;}/g, "}"),
+    );
+    buf = "";
+  };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      i = end < 0 ? src.length : end + 1;
+      buf += " ";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      flush();
+      let j = i + 1;
+      while (j < src.length && src[j] !== ch) j += src[j] === "\\" ? 2 : 1;
+      parts.push(src.slice(i, j + 1));
+      i = j;
+      continue;
+    }
+    if ((ch === "u" || ch === "U") && src.slice(i, i + 4).toLowerCase() === "url(") {
+      flush();
+      let j = i + 4;
+      while (j < src.length && src[j] !== ")") {
+        if (src[j] === '"' || src[j] === "'") {
+          const q = src[j++];
+          while (j < src.length && src[j] !== q) j += src[j] === "\\" ? 2 : 1;
+        }
+        j++;
+      }
+      parts.push(src.slice(i, j + 1));
+      i = j;
+      continue;
+    }
+    buf += ch;
+  }
+  flush();
+  return parts.join("").trim();
+}
+
+const REGEX_PREV_KW = new Set([
+  "return", "case", "throw", "typeof", "void", "delete", "in", "instanceof", "new", "of", "yield", "await", "else", "do",
+]);
+function minifyJs(src) {
+  let out = "";
+  let canBeRegex = true;
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "/" && src[i + 1] === "/") {
+      i += 2;
+      while (i < src.length && src[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const end = src.indexOf("*/", i + 2);
+      const body = end < 0 ? src.slice(i + 2) : src.slice(i + 2, end);
+      out += body.includes("\n") ? "\n" : " ";
+      i = end < 0 ? src.length : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < src.length && src[j] !== ch) j += src[j] === "\\" ? 2 : 1;
+      out += src.slice(i, j + 1);
+      i = j + 1;
+      canBeRegex = false;
+      continue;
+    }
+    if (ch === "`") {
+      let j = i + 1;
+      let depth = 0;
+      while (j < src.length) {
+        if (src[j] === "\\") { j += 2; continue; }
+        if (src[j] === "$" && src[j + 1] === "{") { depth++; j += 2; continue; }
+        if (depth > 0 && src[j] === "}") { depth--; j++; continue; }
+        if (depth === 0 && src[j] === "`") break;
+        j++;
+      }
+      out += src.slice(i, j + 1);
+      i = j + 1;
+      canBeRegex = false;
+      continue;
+    }
+    if (ch === "/" && canBeRegex) {
+      let j = i + 1;
+      let inClass = false;
+      while (j < src.length && (inClass || src[j] !== "/")) {
+        if (src[j] === "\\") { j += 2; continue; }
+        if (src[j] === "[") inClass = true;
+        else if (src[j] === "]") inClass = false;
+        j++;
+      }
+      j++;
+      while (j < src.length && /[a-z]/i.test(src[j])) j++;
+      out += src.slice(i, j);
+      i = j;
+      canBeRegex = false;
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      let j = i + 1;
+      while (j < src.length && /[A-Za-z0-9_$]/.test(src[j])) j++;
+      const word = src.slice(i, j);
+      out += word;
+      canBeRegex = REGEX_PREV_KW.has(word);
+      i = j;
+      continue;
+    }
+    if (!/\s/.test(ch)) {
+      canBeRegex = "([{:;,=!?&|^~+-*%<>".includes(ch);
+    }
+    out += ch;
+    i++;
+  }
+  return out
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function minifyHtml(html) {
+  const kept = [];
+  const saved = html.replace(/<(pre|script|style|textarea)\b[\s\S]*?<\/\1>/gi, (m) => {
+    kept.push(m);
+    return `\x00K${kept.length - 1}\x00`;
+  });
+  const compact = saved
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^[ \t]+|[ \t]+$/gm, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+  return compact.replace(/\x00K(\d+)\x00/g, (_, idx) => kept[Number(idx)]);
+}
+
 function webpSize(file) {
   const b = readFileSync(file);
   if (b.toString("ascii", 0, 4) !== "RIFF" || b.toString("ascii", 8, 12) !== "WEBP") return null;
@@ -86,11 +231,19 @@ async function build() {
     filter: (p) => !p.endsWith(".gitkeep"),
   });
 
-  // Cache-busting query for an asset path such as /assets/css/style.css.
+  // Minify CSS and JS in _site (skip engine/ emscripten output).
+  for (const f of walk(join(OUT, "assets"))) {
+    const rel = relative(join(OUT, "assets"), f).replace(/\\/g, "/");
+    if (rel.startsWith("engine/")) continue;
+    if (rel.endsWith(".css")) await writeFile(f, minifyCss(read(f)));
+    else if (rel.endsWith(".js")) await writeFile(f, minifyJs(read(f)));
+  }
+
+  // Cache-busting query for an asset path such as /assets/css/style.css (hashed from built _site/).
   const assetCache = new Map();
   const asset = (p) => {
     if (!assetCache.has(p)) {
-      const f = join(SRC, p.replace(/^\/assets\//, "assets/"));
+      const f = join(OUT, p.replace(/^\/assets\//, "assets/"));
       if (!existsSync(f)) fail(`asset inexistente: ${p}`);
       assetCache.set(p, existsSync(f) ? `${p}?v=${hashOf(readFileSync(f))}` : p);
     }
@@ -145,7 +298,7 @@ async function build() {
 
   // 2. Shortcodes.
   const imgDir = join(SRC, "assets", "img");
-  function imgTag(spec, file) {
+  function imgTag(spec, file, state) {
     const [name, alt, ...opts] = spec.split("|").map((s) => s.trim());
     const o = Object.fromEntries(
       opts.map((x) => {
@@ -168,20 +321,25 @@ async function build() {
       fail(`${file}: no existe la imagen ${name}`);
       return "";
     }
+    let priority = `loading="lazy"`;
+    if (o.eager) {
+      priority = state.hasHighPriority ? "" : `fetchpriority="high"`;
+      state.hasHighPriority = true;
+    }
     const attrs = [
       `src="${src}"`,
       srcset && `srcset="${srcset}"`,
       srcset && `sizes="${esc(o.sizes || "(min-width: 72rem) 40rem, 100vw")}"`,
       size && `width="${size.w}" height="${size.h}"`,
       `alt="${esc(alt || "")}"`,
-      o.eager ? `fetchpriority="high"` : `loading="lazy"`,
+      priority,
       `decoding="async"`,
       o.class && `class="${esc(o.class)}"`,
     ];
     return `<img ${attrs.filter(Boolean).join(" ")}>`;
   }
 
-  function videoTag(spec, file) {
+  function videoTag(spec, file, state) {
     const [name, caption] = spec.split("|").map((s) => s.trim());
     const dir = join(SRC, "assets", "video");
     const mp4 = join(dir, `${name}.mp4`);
@@ -190,8 +348,17 @@ async function build() {
       return "";
     }
     const webm = existsSync(join(dir, `${name}.webm`));
-    const poster = existsSync(join(dir, `${name}.webp`)) ? ` poster="/assets/video/${name}.webp"` : "";
-    return `<figure class="media media--video"><video muted playsinline loop preload="none" data-autoplay${poster} aria-label="${esc(caption || "")}">${
+    const posterFile = join(dir, `${name}.webp`);
+    const hasPoster = existsSync(posterFile);
+    const posterUrl = `/assets/video/${name}.webp`;
+    const poster = hasPoster ? ` poster="${posterUrl}"` : "";
+    const dim = hasPoster ? webpSize(posterFile) : null;
+    const sizeAttr = dim ? ` width="${dim.w}" height="${dim.h}"` : "";
+    if (hasPoster && !state.hasHighPriority) {
+      state.preloads.push({ href: posterUrl, as: "image", fetchpriority: "high" });
+      state.hasHighPriority = true;
+    }
+    return `<figure class="media media--video"><video muted playsinline loop preload="none" data-autoplay${poster}${sizeAttr} aria-label="${esc(caption || "")}">${
       webm ? `<source src="/assets/video/${name}.webm" type="video/webm">` : ""
     }<source src="/assets/video/${name}.mp4" type="video/mp4"></video>${
       caption ? `<figcaption>${caption}</figcaption>` : ""
@@ -202,6 +369,7 @@ async function build() {
     let html = page.body;
     let todos = 0;
     let omitted = 0;
+    const state = { hasHighPriority: false, preloads: [] };
     html = html.replace(/\{\{>\s*([\w-]+)\s*\}\}/g, (_, name) => {
       for (const ext of ["svg", "html"]) {
         const f = join(SRC, "partials", `${name}.${ext}`);
@@ -224,8 +392,8 @@ async function build() {
       if (!icons[name]) fail(`${page.file}: no existe el icono ${name}`);
       return icons[name] || "";
     });
-    html = html.replace(/\{\{img\s+([^}]+)\}\}/g, (_, spec) => imgTag(spec, page.file));
-    html = html.replace(/\{\{video\s+([^}]+)\}\}/g, (_, spec) => videoTag(spec, page.file));
+    html = html.replace(/\{\{img\s+([^}]+)\}\}/g, (_, spec) => imgTag(spec, page.file, state));
+    html = html.replace(/\{\{video\s+([^}]+)\}\}/g, (_, spec) => videoTag(spec, page.file, state));
     if (PUBLISH) {
       html = html.replace(/<!--todo-block-->([\s\S]*?)<!--\/todo-block-->/g, (_, block) => {
         if (!/\{\{TODO:/.test(block)) return block;
@@ -243,19 +411,39 @@ async function build() {
       return `<mark class="todo" title="Pendiente">${esc(text.trim())}</mark>`;
     });
     if (todos) warn(`${page.file}: ${todos} TODO pendiente(s)`);
-    return html;
+    return { html, preloads: state.preloads };
   }
+
+  const moduleGraph = (p, seen = new Set()) => {
+    const clean = p.split("?")[0];
+    if (seen.has(clean)) return seen;
+    seen.add(clean);
+    const f = join(OUT, clean);
+    if (!existsSync(f)) return seen;
+    for (const m of read(f).matchAll(/^\s*import\s[^'"]*["'](\.{1,2}\/[^"']+)["']/gm)) {
+      moduleGraph(join(dirname(clean), m[1]).replace(/\\/g, "/"), seen);
+    }
+    return seen;
+  };
 
   // 3. Render.
   for (const page of pages) {
-    const body = expand(page);
+    const { html: body, preloads } = expand(page);
     const alternates = Object.fromEntries(
       site.langs.map((l) => [l, byLangId.get(`${l}:${page.id}`)]).filter(([, p]) => p),
     );
     const ogFile = `/assets/og/${page.lang}-${page.id}.png`;
     const og = existsSync(join(SRC, ogFile.slice(1).replace(/^assets/, "assets"))) ? ogFile : site.ogDefault;
     if (og === site.ogDefault && page.url !== "/404.html") warn(`${page.file}: sin imagen Open Graph propia (${ogFile})`);
-    let html = renderPage({ site, page, body, alternates, asset, og, serve: SERVE });
+    const entryScripts = ["/assets/js/main.js", ...(page.meta.scripts || [])];
+    const entrySet = new Set(entryScripts);
+    const modulepreloads = [];
+    for (const s of entryScripts) {
+      for (const dep of moduleGraph(s)) {
+        if (!entrySet.has(dep) && !modulepreloads.includes(dep)) modulepreloads.push(dep);
+      }
+    }
+    let html = renderPage({ site, page, body, alternates, asset, og, preloads, modulepreloads, serve: SERVE });
     html = html.replace(/href="@([\w-]+)(#[\w-]+)?"/g, (_, id, hash = "") => {
       const target = byLangId.get(`${page.lang}:${id}`);
       if (!target) {
@@ -270,6 +458,7 @@ async function build() {
         `<script>new EventSource("/__reload").onmessage=()=>location.reload()</script></body>`,
       );
     }
+    html = minifyHtml(html);
     const outFile = page.url.endsWith("/") ? join(OUT, page.url, "index.html") : join(OUT, page.url);
     await mkdir(dirname(outFile), { recursive: true });
     await writeFile(outFile, html);
@@ -328,17 +517,6 @@ async function build() {
   const sizeOf = (p) => {
     const f = join(OUT, p.split("?")[0]);
     return existsSync(f) ? gz({ name: f, data: readFileSync(f) }) : 0;
-  };
-  const moduleGraph = (p, seen = new Set()) => {
-    const clean = p.split("?")[0];
-    if (seen.has(clean)) return seen;
-    seen.add(clean);
-    const f = join(OUT, clean);
-    if (!existsSync(f)) return seen;
-    for (const m of read(f).matchAll(/^\s*import\s[^'"]*["'](\.{1,2}\/[^"']+)["']/gm)) {
-      moduleGraph(join(dirname(clean), m[1]).replace(/\\/g, "/"), seen);
-    }
-    return seen;
   };
   const report = [];
   for (const page of pages.filter((p) => p.id === "home")) {

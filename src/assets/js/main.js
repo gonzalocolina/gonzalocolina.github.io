@@ -155,20 +155,26 @@ if (root.classList.contains("intro-on")) {
   mo.observe(root, { attributes: true, attributeFilter: ["class"] });
 } else startReveal();
 
-// Vídeos: solo se reproducen mientras están a la vista (y nunca solos con movimiento reducido)
+// Vídeos: solo se reproducen mientras están a la vista (y nunca solos con movimiento reducido o ahorro de datos).
+// Esperan a `load` para no competir por el ancho de banda con CSS, fuentes y póster en conexiones lentas.
 const videos = document.querySelectorAll("video[data-autoplay]");
 if (videos.length && "IntersectionObserver" in window) {
+  const saveData = navigator.connection?.saveData;
+  const noAuto = reduced || saveData;
   const vio = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const v = e.target;
-      if (e.isIntersecting && !reduced) v.play().catch(() => {});
+      if (e.isIntersecting && !noAuto) v.play().catch(() => {});
       else v.pause();
     }
   });
-  videos.forEach((v) => {
-    if (reduced) v.controls = true;
-    vio.observe(v);
-  });
+  const startVideos = () =>
+    videos.forEach((v) => {
+      if (noAuto) v.controls = true;
+      vio.observe(v);
+    });
+  if (document.readyState === "complete") startVideos();
+  else addEventListener("load", startVideos, { once: true });
 }
 
 // Animaciones que no terminan nunca (la tira de tecnologías, la aurora de contacto): se detienen fuera de la vista

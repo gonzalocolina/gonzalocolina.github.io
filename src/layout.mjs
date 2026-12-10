@@ -21,7 +21,7 @@ export const icons = {
   arrow: '<span class="arrow" aria-hidden="true">→</span>',
 };
 
-export function renderPage({ site, page, body, alternates, asset, og }) {
+export function renderPage({ site, page, body, alternates, asset, og, preloads = [], modulepreloads = [] }) {
   const { meta, lang, url } = page;
   const t = site.t[lang];
   const other = site.langs.find((l) => l !== lang);
@@ -40,6 +40,12 @@ export function renderPage({ site, page, body, alternates, asset, og }) {
     .join("\n");
   const scripts = ["/assets/js/main.js", ...(meta.scripts || [])]
     .map((s) => `<script type="module" src="${asset(s)}"></script>`)
+    .join("\n");
+  const preloadTags = preloads
+    .map((p) => `<link rel="preload" href="${p.href}" as="${p.as}"${p.fetchpriority ? ` fetchpriority="${p.fetchpriority}"` : ""}>`)
+    .join("\n");
+  const modulepreloadTags = modulepreloads
+    .map((m) => `<link rel="modulepreload" href="${m}">`)
     .join("\n");
 
   const jsonld = isHome
@@ -100,14 +106,16 @@ ${url === "/404.html" ? "" : hreflang}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+${styles}
+${preloadTags}
 <link rel="preload" href="/assets/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
-${isHome ? '<link rel="preload" href="/assets/fonts/fraunces-italic-var.woff2" as="font" type="font/woff2" crossorigin>' : ""}
-${styles}
+${modulepreloadTags}
 <script>var d=document.documentElement;d.dataset.theme="dark";try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}d.classList.add("js");try{if(/[?&]motion=off/.test(location.search))sessionStorage.setItem("motion","off");if(/[?&]motion=on/.test(location.search))sessionStorage.removeItem("motion");if(sessionStorage.getItem("motion")==="off")d.classList.add("motion-off")${isHome ? "" : ';sessionStorage.setItem("intro","1")'}}catch(e){}</script>
-${isHome ? '<script>(function(d,q){try{if(/[?&]intro=off/.test(q)||d.classList.contains("motion-off"))return;if(!/[?&]intro=on/.test(q)&&(sessionStorage.getItem("intro")||location.hash))return;sessionStorage.setItem("intro","1")}catch(e){return}d.classList.add("intro-on");window.__introFailsafe=setTimeout(function(){d.classList.remove("intro-on")},6000)})(document.documentElement,location.search)</script>' : ""}
+${isHome ? `<script>(function(d,q){try{if(/[?&]intro=off/.test(q)||d.classList.contains("motion-off"))return;if(!/[?&]intro=on/.test(q)&&(sessionStorage.getItem("intro")||location.hash))return;sessionStorage.setItem("intro","1")}catch(e){return}d.classList.add("intro-on");window.__introFailsafe=setTimeout(function(){d.classList.remove("intro-on")},6000);var s=document.createElement("script");s.type="module";s.src="${asset("/assets/js/intro.js")}";document.head.appendChild(s)})(document.documentElement,location.search)</script>` : ""}
 ${scripts}
 ${jsonld}
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="${esc(meta.bodyClass || "")}">
 <a class="skip" href="#main">${t.skip}</a>
