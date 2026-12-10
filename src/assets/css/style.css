@@ -2946,6 +2946,13 @@ caption {
   font-size: 1.05rem;
   margin: 0;
 }
+.cv-item h3 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--faint);
+}
 .cv-item__when {
   font-size: 0.88rem;
   color: var(--faint);

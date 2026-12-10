@@ -2,14 +2,14 @@
 {
   "id": "cv",
   "title": "Currículum",
-  "description": "Currículum de Gonzalo Colina: ingeniero informático por la Universidad de Valladolid, estudiante del Máster en Inteligencia Artificial (UNIR) y desarrollador fullstack con Java, Spring Boot, Vue y Python."
+  "description": "Currículum de Gonzalo Colina: ingeniero informático por la Universidad de Valladolid, estudiante del Máster en Inteligencia Artificial (UNIR) con proyectos de visión artificial y robótica simulada, y desarrollador fullstack con Java, Spring Boot, Vue y Python."
 }
 ---
 <div class="wrap cv">
   <header>
     <div>
       <h1>Gonzalo José Colina Báscones</h1>
-      <p>Desarrollador de software · Valladolid / Palencia</p>
+      <p>Ingeniero informático · IA y desarrollo de software · Valladolid / Palencia</p>
     </div>
     <ul class="cv__contact">
       <li><a href="mailto:gonzalocolinab@gmail.com">gonzalocolinab@gmail.com</a></li>
@@ -22,7 +22,7 @@
 
   <section aria-labelledby="cv-perfil">
     <h2 id="cv-perfil">Perfil</h2>
-    <p>Graduado en Ingeniería Informática, con mención en Ingeniería de Software, por la Universidad de Valladolid y estudiante del Máster en Inteligencia Artificial de UNIR. Experiencia en prácticas en Xeridia desarrollando una plataforma de gestión de proyectos con inteligencia artificial, con backend en Java y Spring Boot y frontend en Vue.js. Perfil fullstack con Java, Python, JavaScript y bases de datos SQL, acostumbrado a trabajar en equipo con metodologías iterativas.</p>
+    <p>Graduado en Ingeniería Informática, con mención en Ingeniería de Software, por la Universidad de Valladolid y estudiante del Máster en Inteligencia Artificial de UNIR. Proyectos propios de visión artificial y robótica simulada con Python y PyTorch: detección con YOLO, SLAM y localización, y gestión de una flota de robots con VDA 5050. Prácticas en Xeridia como desarrollador fullstack (Java, Spring Boot y Vue.js) en una plataforma de gestión de proyectos con inteligencia artificial, en un equipo de seis con metodología iterativa. Busco prácticas del Máster en Inteligencia Artificial.</p>
   </section>
 
   <section aria-labelledby="cv-exp">
@@ -53,39 +53,40 @@
   <section aria-labelledby="cv-proy">
     <h2 id="cv-proy">Proyectos</h2>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>TFG · Plataforma de eventos en tiempo real (9,7/10)</h3><span class="cv-item__when">Java 17 · Spring Boot · Vue 3</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/OpenFleetAGV">OpenFleetAGV</a> · flota de robots de almacén</h3><span class="cv-item__when">Python · VDA 5050 · MQTT · React</span></div>
       <ul>
-        <li>Plataforma web para organizar eventos presenciales con muchas mesas: escritorio para el organizador y móvil para cada mesa.</li>
-        <li>API REST y WebSocket (STOMP), autenticación con JWT y despliegue con Docker. Con 100 clientes a la vez: 0 errores y 12 ms (p95) en propagar cada cambio.</li>
+        <li>Almacén simulado con seis robots autónomos, personas y carretillas, y un gestor de flota VDA 5050 v3.0.0 que se comunica con ellos por MQTT en procesos separados, todo en CPU.</li>
+        <li>SLAM y localización con 1,7 cm de error medio; detector propio para atracar con cámara y lidar, con un 99 % de éxito en 1.538 recogidas.</li>
+        <li>Control de tráfico contra bloqueos (ningún atasco de más de 5 minutos en 16 ejecuciones de 1 h, con 47 entregas por hora) y mantenimiento predictivo.</li>
       </ul>
     </div>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>RoadSignAI · detector de señales de tráfico</h3><span class="cv-item__when">Python · PyTorch · YOLO</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/RoadSignAI">RoadSignAI</a> · detector de señales de tráfico</h3><span class="cv-item__when">Python · PyTorch · YOLO</span></div>
       <ul>
         <li>40 tipos de señal con los códigos del catálogo DGT 2025 en vídeo de salpicadero, con un lector de límites de velocidad (MobileNetV3) y seguimiento con BoT-SORT.</li>
         <li>Datos reales y sintéticos generados con los pictogramas oficiales. YOLO11s: mAP50 0,90 en los test de GTSDB y de carreteras españolas.</li>
       </ul>
     </div>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>OpenFleetAGV · flota de robots de almacén</h3><span class="cv-item__when">Python · VDA 5050 · MQTT · React</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/tfg-gonzalo-colina">TFG</a> · Plataforma de eventos en tiempo real (9,7/10)</h3><span class="cv-item__when">Java 17 · Spring Boot · Vue 3</span></div>
       <ul>
-        <li>Almacén simulado con seis robots autónomos, personas y carretillas, y un gestor de flota que habla VDA 5050 v3.0.0 por MQTT en procesos separados, todo en CPU.</li>
-        <li>SLAM y localización, visión para atracar, control de tráfico sin interbloqueos y mantenimiento predictivo. 47 entregas por hora y 99 % de recogidas en 16 horas simuladas.</li>
+        <li>Plataforma web para organizar eventos presenciales con muchas mesas: escritorio para el organizador y móvil para cada mesa.</li>
+        <li>API REST y WebSocket (STOMP), autenticación con JWT y despliegue con Docker. Con 100 clientes a la vez: 0 errores y 12 ms (p95) en propagar cada cambio.</li>
       </ul>
     </div>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>Optiline · motor de ajedrez con red neuronal</h3><span class="cv-item__when">C++20 · Python · CUDA</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/Optiline">Optiline</a> · motor de ajedrez con red neuronal</h3><span class="cv-item__when">C++20 · Python · CUDA</span></div>
       <ul>
         <li>Búsqueda alfa-beta con una red neuronal cuantizada que evalúa cerca de un millón de posiciones por segundo en un hilo; ~3100 Elo medido contra Stockfish 18.</li>
         <li>Proceso completo para entrenar redes y aceptarlas solo si ganan partidas; más de 110 experimentos documentados.</li>
       </ul>
     </div>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>Pasos de María · app Android</h3><span class="cv-item__when">Kotlin · Jetpack Compose · Firebase</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/app-maria-molina">Pasos de María</a> · app Android</h3><span class="cv-item__when">Kotlin · Jetpack Compose · Firebase</span></div>
       <p>App sobre María de Molina con mapa, fotos en 360° y cuestionario multijugador en tiempo real. 3.er premio en el concurso OnAppExperience y publicada en Google Play.</p>
     </div>
     <div class="cv-item">
-      <div class="cv-item__head"><h3>Aquilae · juego educativo sobre el Imperio Romano</h3><span class="cv-item__when">JavaScript · Leaflet · Turf.js</span></div>
+      <div class="cv-item__head"><h3><a href="https://github.com/gonzalocolina/Aquilae">Aquilae</a> · juego educativo sobre el Imperio Romano</h3><span class="cv-item__when">JavaScript · Leaflet · Turf.js</span></div>
       <p>Juego web por turnos para clase, dentro del proyecto docente PhilHum-Games+ de la Universidad de Valladolid. Usado en 3 centros de Secundaria y Bachillerato.</p>
     </div>
   </section>
