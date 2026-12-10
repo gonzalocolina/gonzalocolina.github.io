@@ -3,7 +3,7 @@
 Web personal de Gonzalo Colina, en español (`/`) e inglés (`/en/`). Se publicará en https://gonzalocolina.github.io.
 
 HTML, CSS y JavaScript propios, sin framework ni dependencias de npm. `build.mjs` (Node 24) monta las páginas a partir de
-`src/` y deja el resultado en `_site/`, que GitHub Actions publica en Pages. El plan y las decisiones están en [PLAN.md](PLAN.md).
+`src/` y deja el resultado en `_site/`, que GitHub Actions publica en Pages.
 
 ## Uso
 
