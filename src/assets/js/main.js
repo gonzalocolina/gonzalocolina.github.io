@@ -24,6 +24,8 @@ document.querySelector(".theme-toggle")?.addEventListener("click", () => {
   const current = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = current === "dark" ? "light" : "dark";
   root.dataset.theme = next;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.content = next === "light" ? "#f7f4ee" : "#0c0a09";
   store.set("theme", next);
 });
 
