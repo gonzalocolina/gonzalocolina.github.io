@@ -24,7 +24,7 @@ src/
 ├── layout.mjs               plantilla: <head>, metadatos, hreflang, Open Graph, cabecera y pie
 ├── pages/es/…, pages/en/…   una página por archivo: front matter JSON + HTML
 ├── partials/                piezas de ajedrez (SVG) y gráficos generados
-├── static/                  archivos que van a la raíz (favicon.ico)
+├── static/                  archivos que van a la raíz (favicon.ico, cv.json)
 └── assets/                  css, js, fuentes, imágenes, og, motor wasm y librerías (se copian tal cual)
 tools/
 ├── charts.py                genera los gráficos SVG a partir de los datos medidos
@@ -49,11 +49,10 @@ tools/
 
 La primera visita de cada sesión a la portada abre con una intro (`src/assets/js/intro.js`, unos 4,5 s): una red neuronal
 se dibuja, el nombre se traza a pulso, una caja de detección lo encuadra y la pantalla se deshace en píxeles para dejar ver
-la portada. Se salta con el botón, Esc o Intro. `?intro=on` la repite y `?intro=off` la omite (útil para enlaces
+la portada. Se salta con el botón, clic en pantalla, Esc, Intro o Espacio. `?intro=on` la repite y `?intro=off` la omite (útil para enlaces
 directos y capturas).
 
-Las animaciones se ven aunque el sistema tenga activado «reducir movimiento». Para quitarlas todas en la sesión:
-`?motion=off` (y `?motion=on` para volver).
+Respeta `prefers-reduced-motion: reduce` por defecto; se puede forzar en la sesión con `?motion=off` o `?motion=on`.
 
 ## Tareas habituales
 
