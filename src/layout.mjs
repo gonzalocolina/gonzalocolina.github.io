@@ -193,6 +193,7 @@ export function renderPage({ site, page, body, alternates, asset, og, preloads =
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(meta.description)}">
 <meta name="author" content="${esc(site.name)}">
+${isHome ? '<meta name="google-site-verification" content="vXujUs7ccRhS2W8eGwcdLm1U8DcmROpcq868FWmFWbQ">' : ""}
 ${meta.noindex || url === "/404.html" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${url === "/404.html" ? "" : hreflang}
 ${isHome ? '<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs summary">' : ""}
