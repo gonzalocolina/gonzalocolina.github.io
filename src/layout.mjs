@@ -48,26 +48,129 @@ export function renderPage({ site, page, body, alternates, asset, og, preloads =
     .map((m) => `<link rel="modulepreload" href="${m}">`)
     .join("\n");
 
-  const jsonld = isHome
-    ? `<script type="application/ld+json">${JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: site.fullName,
-        alternateName: site.name,
-        url: site.url + url,
-        email: `mailto:${site.email}`,
-        jobTitle: lang === "es" ? "Desarrollador de software" : "Software developer",
-        alumniOf: { "@type": "CollegeOrUniversity", name: "Universidad de Valladolid" },
-        hasCredential: {
-          "@type": "EducationalOccupationalCredential",
-          name: "Microsoft Certified: Azure Fundamentals (AZ-900)",
-          credentialCategory: "certification",
-          recognizedBy: { "@type": "Organization", name: "Microsoft" },
+  const personId = `${site.url}/#person`;
+  const personRef = { "@id": personId, "@type": "Person", name: site.fullName };
+  const homeUrl = site.url + (lang === site.defaultLang ? "/" : `/${lang}/`);
+  const homeLabel = t.home;
+  const projectsHash = lang === "es" ? "#proyectos" : "#projects";
+  const projectsLabel = lang === "es" ? "Proyectos" : "Projects";
+
+  let ldObj = null;
+  if (isHome) {
+    ldObj = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": `${site.url}/#website`,
+          url: `${site.url}/`,
+          name: site.name,
+          inLanguage: site.langs,
+          author: { "@id": personId },
         },
-        knowsLanguage: ["es", "en"],
-        address: { "@type": "PostalAddress", addressLocality: "Valladolid", addressCountry: "ES" },
-        sameAs: [site.github, site.linkedin],
-      })}</script>`
+        {
+          "@type": "Person",
+          "@id": personId,
+          name: site.fullName,
+          alternateName: site.name,
+          url: canonical,
+          email: `mailto:${site.email}`,
+          jobTitle: lang === "es" ? "Desarrollador de software" : "Software developer",
+          alumniOf: [
+            { "@type": "CollegeOrUniversity", name: "Universidad de Valladolid" },
+            { "@type": "CollegeOrUniversity", name: "Universidad Internacional de La Rioja (UNIR)" },
+          ],
+          hasCredential: {
+            "@type": "EducationalOccupationalCredential",
+            name: "Microsoft Certified: Azure Fundamentals (AZ-900)",
+            credentialCategory: "certification",
+            recognizedBy: { "@type": "Organization", name: "Microsoft" },
+          },
+          knowsAbout: site.knowsAbout,
+          knowsLanguage: ["es", "en"],
+          address: { "@type": "PostalAddress", addressLocality: "Valladolid", addressCountry: "ES" },
+          sameAs: [site.github, site.linkedin],
+        },
+      ],
+    };
+  } else if (page.id === "cv") {
+    ldObj = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfilePage",
+          name: title,
+          description: meta.description,
+          url: canonical,
+          inLanguage: lang,
+          mainEntity: personRef,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: homeLabel, item: homeUrl },
+            { "@type": "ListItem", position: 2, name: meta.title, item: canonical },
+          ],
+        },
+      ],
+    };
+  } else if (site.projects?.[page.id]) {
+    const proj = site.projects[page.id];
+    const software = {
+      "@type": "SoftwareSourceCode",
+      name: proj.name,
+      description: meta.description,
+      url: canonical,
+      codeRepository: proj.repo,
+      programmingLanguage: proj.langs,
+      author: personRef,
+      inLanguage: lang,
+      image: `${site.url}${og}`,
+      ...(proj.license ? { license: proj.license } : {}),
+      ...(proj.demo ? { sameAs: proj.demo } : {}),
+    };
+    ldObj = {
+      "@context": "https://schema.org",
+      "@graph": [
+        software,
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: homeLabel, item: homeUrl },
+            { "@type": "ListItem", position: 2, name: projectsLabel, item: `${homeUrl}${projectsHash}` },
+            { "@type": "ListItem", position: 3, name: proj.name, item: canonical },
+          ],
+        },
+      ],
+    };
+  } else if (page.id === "play") {
+    ldObj = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          name: "Optiline",
+          description: meta.description,
+          url: canonical,
+          applicationCategory: "GameApplication",
+          operatingSystem: "Any",
+          browserRequirements: "WebAssembly",
+          inLanguage: lang,
+          author: personRef,
+          image: `${site.url}${og}`,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: homeLabel, item: homeUrl },
+            { "@type": "ListItem", position: 2, name: meta.title, item: canonical },
+          ],
+        },
+      ],
+    };
+  }
+  const jsonld = ldObj
+    ? `<script type="application/ld+json">${JSON.stringify(ldObj).replace(/</g, "\\u003c")}</script>`
     : "";
 
   const nav = t.nav
@@ -92,6 +195,7 @@ export function renderPage({ site, page, body, alternates, asset, og, preloads =
 <meta name="author" content="${esc(site.name)}">
 ${meta.noindex || url === "/404.html" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
 ${url === "/404.html" ? "" : hreflang}
+${isHome ? '<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs summary">' : ""}
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0c0a09">
 <meta property="og:type" content="${isHome ? "profile" : "article"}">
@@ -111,8 +215,8 @@ ${preloadTags}
 <link rel="preload" href="/assets/fonts/plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 ${modulepreloadTags}
-<script>var d=document.documentElement;d.dataset.theme="dark";try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}if(d.dataset.theme==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f7f4ee"}d.classList.add("js");try{if(/[?&]motion=off/.test(location.search))sessionStorage.setItem("motion","off");if(/[?&]motion=on/.test(location.search))sessionStorage.removeItem("motion");if(sessionStorage.getItem("motion")==="off")d.classList.add("motion-off")${isHome ? "" : ';sessionStorage.setItem("intro","1")'}}catch(e){}</script>
-${isHome ? `<script>(function(d,q){try{if(/[?&]intro=off/.test(q)||d.classList.contains("motion-off"))return;if(!/[?&]intro=on/.test(q)&&(sessionStorage.getItem("intro")||location.hash))return;sessionStorage.setItem("intro","1")}catch(e){return}d.classList.add("intro-on");window.__introFailsafe=setTimeout(function(){d.classList.remove("intro-on")},6000);var s=document.createElement("script");s.type="module";s.src="${asset("/assets/js/intro.js")}";document.head.appendChild(s)})(document.documentElement,location.search)</script>` : ""}
+<script>var d=document.documentElement;d.dataset.theme="dark";try{var t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}if(d.dataset.theme==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f7f4ee"}d.classList.add("js");try{if(/[?&]motion=off/.test(location.search))sessionStorage.setItem("motion","off");if(/[?&]motion=on/.test(location.search))sessionStorage.setItem("motion","on");var mo=sessionStorage.getItem("motion");if(mo==="off"||(mo!=="on"&&matchMedia("(prefers-reduced-motion:reduce)").matches))d.classList.add("motion-off")${isHome ? "" : ';sessionStorage.setItem("intro","1")'}}catch(e){}</script>
+${isHome ? `<script>(function(d,q){try{if(/[?&]intro=off/.test(q)||d.classList.contains("motion-off"))return;if(!/[?&]intro=on/.test(q)&&(navigator.webdriver||sessionStorage.getItem("intro")||location.hash))return;sessionStorage.setItem("intro","1")}catch(e){return}d.classList.add("intro-on");window.__introFailsafe=setTimeout(function(){d.classList.remove("intro-on")},6000);var s=document.createElement("script");s.type="module";s.src="${asset("/assets/js/intro.js")}";document.head.appendChild(s)})(document.documentElement,location.search)</script>` : ""}
 ${scripts}
 ${jsonld}
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>

@@ -11,6 +11,60 @@ export const site = {
   defaultLang: "es",
   ogDefault: "/assets/og/default.png",
   locale: { es: "es_ES", en: "en_GB" },
+  knowsAbout: [
+    "Java",
+    "Spring Boot",
+    "Python",
+    "PyTorch",
+    "Computer Vision",
+    "YOLO",
+    "Artificial Intelligence",
+    "Vue.js",
+    "C++20",
+    "WebAssembly",
+    "VDA 5050",
+    "MQTT",
+    "Docker",
+    "Kotlin",
+    "WebSockets",
+  ],
+  projects: {
+    openfleetagv: {
+      name: "OpenFleetAGV",
+      repo: "https://github.com/gonzalocolina/OpenFleetAGV",
+      langs: ["Python", "TypeScript", "React", "VDA 5050", "MQTT", "PyTorch", "ONNX", "Docker"],
+      license: "https://opensource.org/licenses/MIT",
+    },
+    roadsignai: {
+      name: "RoadSignAI",
+      repo: "https://github.com/gonzalocolina/RoadSignAI",
+      langs: ["Python", "PyTorch", "YOLO11", "MobileNetV3", "ONNX"],
+      license: "https://www.gnu.org/licenses/agpl-3.0.html",
+    },
+    optiline: {
+      name: "Optiline",
+      repo: "https://github.com/gonzalocolina/Optiline",
+      langs: ["C++20", "WebAssembly", "Python", "CUDA"],
+      license: "https://www.gnu.org/licenses/gpl-3.0.html",
+    },
+    tfg: {
+      name: "Marvel Champions Events Platform (TFG)",
+      repo: "https://github.com/gonzalocolina/tfg-gonzalo-colina",
+      langs: ["Java", "Spring Boot", "WebSocket", "Vue.js", "Docker"],
+    },
+    pasos: {
+      name: "Pasos de María",
+      repo: "https://github.com/gonzalocolina/app-maria-molina",
+      langs: ["Kotlin", "Jetpack Compose", "Firebase"],
+      demo: "https://play.google.com/store/apps/details?id=com.edunova.mariamolina",
+    },
+    aquilae: {
+      name: "Aquilae",
+      repo: "https://github.com/gonzalocolina/Aquilae",
+      langs: ["JavaScript", "HTML", "CSS", "Leaflet", "Turf.js"],
+      demo: "https://gonzalocolina.github.io/Aquilae/",
+    },
+  },
 
   t: {
     es: {

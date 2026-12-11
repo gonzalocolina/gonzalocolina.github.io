@@ -17,6 +17,7 @@
 //   {{icon name}}                     inline SVG icon from `icons` in src/layout.mjs
 //   {{TODO: text}}                    highlighted placeholder; a warning (an error with --strict)
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync, watch } from "node:fs";
@@ -276,7 +277,7 @@ async function build() {
         const path = inner === "index" ? "" : inner.replace(/\/index$/, "") + "/";
         url = (lang === site.defaultLang ? "/" : `/${lang}/`) + path;
       }
-      return { file: rel, meta, body, lang, url, id: meta.id };
+      return { file: rel, srcFile: file, meta, body, lang, url, id: meta.id };
     });
 
   const byLangId = new Map(pages.map((p) => [`${p.lang}:${p.id}`, p]));
@@ -466,7 +467,18 @@ async function build() {
     page.html = html;
   }
 
-  // 4. sitemap.xml, robots.txt, .nojekyll
+  // 4. sitemap.xml, robots.txt, llms.txt, .nojekyll
+  const lastmodOf = (file) => {
+    try {
+      const d = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], {
+        cwd: ROOT,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    } catch {}
+    return statSync(file).mtime.toISOString().slice(0, 10);
+  };
   const indexable = pages.filter((p) => p.url !== "/404.html" && !p.meta.noindex);
   const sitemap = [
     `<?xml version="1.0" encoding="UTF-8"?>`,
@@ -475,14 +487,57 @@ async function build() {
       const alts = site.langs
         .map((l) => byLangId.get(`${l}:${p.id}`))
         .filter(Boolean)
-        .map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${site.url}${a.url}"/>`)
-        .join("");
-      return `<url><loc>${site.url}${p.url}</loc>${alts}</url>`;
+        .map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${site.url}${a.url}"/>`);
+      const def = byLangId.get(`${site.defaultLang}:${p.id}`);
+      if (def) alts.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${site.url}${def.url}"/>`);
+      return `<url><loc>${site.url}${p.url}</loc><lastmod>${lastmodOf(p.srcFile)}</lastmod>${alts.join("")}</url>`;
     }),
     `</urlset>`,
   ].join("\n");
   await writeFile(join(OUT, "sitemap.xml"), sitemap);
   await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+
+  const projectLines = Object.entries(site.projects || {}).map(([id, proj]) => {
+    const en = byLangId.get(`en:${id}`);
+    const es = byLangId.get(`es:${id}`);
+    const pageUrl = en ? `${site.url}${en.url}` : es ? `${site.url}${es.url}` : proj.repo;
+    const desc = en?.meta.description || es?.meta.description || "";
+    const extras = [
+      proj.repo ? `[GitHub](${proj.repo})` : "",
+      proj.demo ? `[Live](${proj.demo})` : "",
+      es && en ? `[ES](${site.url}${es.url})` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return `- [${proj.name}](${pageUrl}): ${desc}${extras ? ` (${extras})` : ""}`;
+  });
+  const llmsTxt = [
+    `# ${site.fullName}`,
+    ``,
+    `> Personal website and portfolio of ${site.fullName} (${site.name}), Computer Engineering graduate (University of Valladolid) and Master's student in Artificial Intelligence (UNIR). Full-stack software developer (Java, Spring Boot, Vue.js) and AI/robotics engineer (Python, PyTorch, YOLO, C++20, VDA 5050). Based in Valladolid / Palencia, Spain. Available in Spanish and English.`,
+    ``,
+    `## Key Pages`,
+    ``,
+    `- [Home (ES)](${site.url}/): Overview, experience, projects and contact in Spanish.`,
+    `- [Home (EN)](${site.url}/en/): Overview, experience, projects and contact in English.`,
+    `- [CV / Résumé (ES)](${site.url}/cv/): Full curriculum vitae in Spanish ([PDF](${site.url}/cv/gonzalo-colina.pdf)).`,
+    `- [CV / Résumé (EN)](${site.url}/en/cv/): Full curriculum vitae in English ([PDF](${site.url}/en/cv/gonzalo-colina.pdf)).`,
+    `- [Structured CV (JSON Resume)](${site.url}/cv.json): Machine-readable résumé in JSON Resume format.`,
+    `- [Play against Optiline (EN)](${site.url}/en/play/): Play chess in the browser against Optiline (~3100 Elo, WebAssembly) ([ES](${site.url}/jugar/)).`,
+    ``,
+    `## Projects`,
+    ``,
+    ...projectLines,
+    ``,
+    `## Contact & Profiles`,
+    ``,
+    `- Email: ${site.email}`,
+    `- GitHub: ${site.github}`,
+    `- LinkedIn: ${site.linkedin}`,
+    `- Certification: Microsoft Certified: Azure Fundamentals (AZ-900) — https://www.credly.com/badges/088b096f-6b9b-4357-81f8-b993c9e866df/public_url`,
+    ``,
+  ].join("\n");
+  await writeFile(join(OUT, "llms.txt"), llmsTxt);
   await writeFile(join(OUT, ".nojekyll"), "");
 
   // 5. Checks on the output.

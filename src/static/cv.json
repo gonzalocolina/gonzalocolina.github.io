@@ -1,0 +1,158 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Gonzalo José Colina Báscones",
+    "label": "Software Developer · AI & Full-Stack",
+    "email": "gonzalocolinab@gmail.com",
+    "url": "https://gonzalocolina.github.io/",
+    "summary": "Computer engineering graduate (Software Engineering track) from the University of Valladolid and student of the Master's in Artificial Intelligence at UNIR. Personal projects in computer vision and simulated robotics with Python and PyTorch: YOLO detection, SLAM and localisation, and a robot fleet managed over VDA 5050. Internship at Xeridia as a full-stack developer (Java, Spring Boot and Vue.js) on a project management platform with artificial intelligence.",
+    "location": {
+      "city": "Valladolid",
+      "region": "Castilla y León",
+      "countryCode": "ES"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "gonzalocolina",
+        "url": "https://github.com/gonzalocolina"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "gonzalo-colina-báscones",
+        "url": "https://www.linkedin.com/in/gonzalo-colina-b%C3%A1scones-965361330/"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Xeridia",
+      "position": "Intern Software Engineer",
+      "location": "Valladolid, Spain",
+      "startDate": "2026-02",
+      "endDate": "2026-04",
+      "summary": "Full-stack and AI development on a Jira-like software project management platform in a team of six developers using an iterative and incremental workflow.",
+      "highlights": [
+        "Implemented backend features in Java with Spring Boot and Spring Data JPA (layered architecture and REST API).",
+        "Built frontend interfaces with Vue.js, JavaScript, HTML, CSS and Bootstrap.",
+        "Developed an AI service in Python with Pydantic, integrated with the OpenAI and Gemini APIs."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidad Internacional de La Rioja (UNIR)",
+      "area": "Artificial Intelligence",
+      "studyType": "Master's",
+      "startDate": "2026"
+    },
+    {
+      "institution": "Universidad de Valladolid",
+      "area": "Computer Engineering (Software Engineering track)",
+      "studyType": "BSc",
+      "startDate": "2021",
+      "endDate": "2026",
+      "score": "Bachelor's thesis: 9.7/10"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "date": "2026-09",
+      "issuer": "Microsoft",
+      "url": "https://www.credly.com/badges/088b096f-6b9b-4357-81f8-b993c9e866df/public_url"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages",
+      "keywords": ["Java", "Python", "JavaScript", "C", "C++20", "Kotlin", "SQL", "HTML", "CSS"]
+    },
+    {
+      "name": "Backend",
+      "keywords": ["Spring Boot", "Spring Data JPA", "REST APIs", "WebSocket", "JWT"]
+    },
+    {
+      "name": "Frontend",
+      "keywords": ["Vue.js", "Bootstrap", "React"]
+    },
+    {
+      "name": "Artificial Intelligence & Robotics",
+      "keywords": ["PyTorch", "YOLO", "ONNX", "Pydantic", "OpenAI API", "Gemini API", "VDA 5050", "MQTT", "SLAM"]
+    },
+    {
+      "name": "Tools",
+      "keywords": ["Git", "Docker", "WebAssembly", "CUDA"]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Spanish",
+      "fluency": "Native"
+    },
+    {
+      "language": "English",
+      "fluency": "B2 (Cambridge English Certificate)"
+    }
+  ],
+  "projects": [
+    {
+      "name": "OpenFleetAGV",
+      "description": "Simulated warehouse with six autonomous robots, people and forklifts coordinated by a VDA 5050 v3.0.0 fleet manager over MQTT, running on a laptop CPU.",
+      "highlights": [
+        "SLAM and localisation with 1.7 cm mean error; camera + lidar docking with 99% success over 1,538 pick-ups.",
+        "Traffic control against gridlock: 47 deliveries/hour and 0 long stalls in 16 simulated hours."
+      ],
+      "keywords": ["Python", "VDA 5050", "MQTT", "PyTorch", "ONNX", "React", "Docker"],
+      "url": "https://gonzalocolina.github.io/en/projects/openfleetagv/",
+      "roles": ["Author"]
+    },
+    {
+      "name": "RoadSignAI",
+      "description": "Traffic-sign detector for dashcam video recognising 40 Spanish traffic signs with 2025 DGT catalogue codes, speed-limit reader (MobileNetV3) and BoT-SORT tracking.",
+      "highlights": [
+        "YOLO11s trained on real and synthetic data: 0.90 mAP50 on GTSDB and Spanish-road test sets.",
+        "94% accuracy reading speed limits."
+      ],
+      "keywords": ["Python", "PyTorch", "YOLO11", "MobileNetV3", "ONNX"],
+      "url": "https://gonzalocolina.github.io/en/projects/roadsignai/",
+      "roles": ["Author"]
+    },
+    {
+      "name": "Optiline",
+      "description": "Chess engine written from scratch in C++20 combining alpha-beta search with a quantised NNUE neural network (~3100 Elo against Stockfish 18), also compiled to WebAssembly.",
+      "highlights": [
+        "Evaluates ~1M positions/second on a single thread; ~3100 Elo measured against Stockfish 18.",
+        "Full training and evaluation pipeline with 110+ documented experiments."
+      ],
+      "keywords": ["C++20", "WebAssembly", "Python", "CUDA", "NNUE"],
+      "url": "https://gonzalocolina.github.io/en/projects/optiline/",
+      "roles": ["Author"]
+    },
+    {
+      "name": "Marvel Champions Events Platform (Bachelor's Thesis)",
+      "description": "Real-time web platform for running in-person multi-table events (9.7/10 thesis grade).",
+      "highlights": [
+        "REST API and WebSocket (STOMP), JWT authentication and Docker deployment.",
+        "0 errors and 12 ms (p95) propagation latency under 100 concurrent clients."
+      ],
+      "keywords": ["Java 17", "Spring Boot", "WebSocket", "Vue 3", "Docker"],
+      "url": "https://gonzalocolina.github.io/en/projects/marvel-champions/",
+      "roles": ["Author"]
+    },
+    {
+      "name": "Pasos de María",
+      "description": "Educational Android app about Queen María de Molina with map, 360° photos and real-time multiplayer quiz. 3rd prize at OnAppExperience, published on Google Play.",
+      "keywords": ["Kotlin", "Jetpack Compose", "Firebase", "OpenStreetMap"],
+      "url": "https://gonzalocolina.github.io/en/projects/pasos-de-maria/",
+      "roles": ["Lead developer"]
+    },
+    {
+      "name": "Aquilae",
+      "description": "Turn-based educational web game about the Roman Empire for secondary schools, built within the PhilHum-Games+ teaching project (University of Valladolid).",
+      "keywords": ["JavaScript", "Leaflet", "Turf.js"],
+      "url": "https://gonzalocolina.github.io/en/projects/aquilae/",
+      "roles": ["Developer"]
+    }
+  ]
+}

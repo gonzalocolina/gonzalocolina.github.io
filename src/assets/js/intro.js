@@ -461,10 +461,11 @@ function run() {
     });
   };
   const onKey = (e) => {
-    if (e.key === "Escape" || e.key === "Enter") finish();
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish();
   };
   addEventListener("keydown", onKey);
   skip.addEventListener("click", finish);
+  intro.addEventListener("click", finish);
 }
 
 // Escribe el texto a la velocidad pedida (ms por letra), como mucho un cambio por fotograma.
