@@ -1527,7 +1527,7 @@ a.nav__cta.nav__cta--bar {
 }
 .project__cover > img,
 .project__cover > svg {
-  transition: transform 0.9s var(--ease-out);
+  transition: transform 0.6s var(--ease-out);
 }
 .project:hover .project__cover > img,
 .project:hover .project__cover--art > svg {
@@ -1607,7 +1607,7 @@ a.nav__cta.nav__cta--bar {
   border-radius: 16px;
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-lg);
-  transition: transform 0.9s var(--ease-out) !important;
+  transition: transform 0.45s var(--ease-out) !important;
 }
 .project:hover .project__cover--shots .phone {
   transform: translateY(-8%) rotate(-3deg) !important;
@@ -1624,7 +1624,7 @@ a.nav__cta.nav__cta--bar {
   height: auto;
   border-radius: 14px 14px 0 0;
   box-shadow: var(--shadow-lg);
-  transition: transform 0.7s var(--ease-out) !important;
+  transition: transform 0.45s var(--ease-out) !important;
 }
 .project__cover--phones img:nth-child(2) {
   margin-bottom: 4%;
@@ -2839,22 +2839,22 @@ caption {
   line-height: 0.95;
 }
 .case-head > * {
-  animation: rise 0.9s var(--ease-out) both;
+  animation: rise 0.5s var(--ease-out) both;
 }
 .case-head > :nth-child(2) {
-  animation-delay: 0.08s;
+  animation-delay: 0.05s;
 }
 .case-head > :nth-child(3) {
-  animation-delay: 0.16s;
+  animation-delay: 0.1s;
 }
 .case-head > :nth-child(4) {
-  animation-delay: 0.26s;
+  animation-delay: 0.15s;
 }
 .case-head > :nth-child(n + 5) {
-  animation-delay: 0.36s;
+  animation-delay: 0.2s;
 }
 .case-media {
-  animation: rise 1s 0.45s var(--ease-out) both;
+  animation: rise 0.55s 0.2s var(--ease-out) both;
 }
 /* gráficos, figuras y vídeos no crecen sin límite en pantallas anchas
    y se centran en el contenedor */
@@ -3371,10 +3371,10 @@ html.intro-on:not(.intro-built)::before {
 
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(48px);
+  transform: translateY(24px);
   transition:
-    opacity 1s var(--ease-out) var(--d, 0ms),
-    transform 1.25s var(--ease-out) var(--d, 0ms),
+    opacity 0.45s var(--ease-out) var(--d, 0ms),
+    transform 0.55s var(--ease-out) var(--d, 0ms),
     border-color 0.3s,
     box-shadow 0.5s var(--ease-out);
 }
@@ -3388,7 +3388,7 @@ html.intro-on:not(.intro-built)::before {
 .js .eyebrow[data-reveal],
 .js .xp .points li[data-reveal],
 .js .skills > div[data-reveal] {
-  transform: translateY(18px);
+  transform: translateY(12px);
 }
 /* titulares: cada palabra sube desde detrás de una máscara */
 .js [data-reveal="words"] {
@@ -3408,8 +3408,8 @@ html.intro-on:not(.intro-built)::before {
   display: inline-block;
   transform: translateY(175%) rotate(4deg);
   transform-origin: 0 100%;
-  transition: transform 1.2s var(--ease-out);
-  transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 75ms);
+  transition: transform 0.55s var(--ease-out);
+  transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 35ms);
 }
 [data-reveal="words"].is-in .w > * {
   transform: none;
@@ -3418,7 +3418,7 @@ html.intro-on:not(.intro-built)::before {
 .js .eyebrow[data-reveal] .eyebrow__n::after {
   transform: scaleX(0);
   transform-origin: 0 50%;
-  transition: transform 1.3s var(--ease-out) calc(var(--d, 0ms) + 0.25s);
+  transition: transform 0.55s var(--ease-out) calc(var(--d, 0ms) + 0.08s);
 }
 .js .eyebrow[data-reveal].is-in .eyebrow__n::after {
   transform: none;
@@ -3432,7 +3432,7 @@ html.intro-on:not(.intro-built)::before {
   background: var(--surface);
   transform-origin: 50% 100%;
   transform: scaleY(1);
-  transition: transform 1.2s var(--ease-out) calc(var(--d, 0ms) + 0.15s);
+  transition: transform 0.6s var(--ease-out) calc(var(--d, 0ms) + 0.05s);
   pointer-events: none;
 }
 .js .project[data-reveal].is-in .project__cover::before {

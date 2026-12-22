@@ -135,15 +135,15 @@ const startReveal = () => {
       for (const e of entries)
         if (e.isIntersecting) {
           const el = e.target;
-          const d = k++ * 110;
+          const d = k++ * 50;
           el.style.setProperty("--d", `${d}ms`);
           el.classList.add("is-in");
           io.unobserve(el);
           // sin retardo después, para que el hover responda al momento
-          setTimeout(() => el.style.removeProperty("--d"), d + 1600);
+          setTimeout(() => el.style.removeProperty("--d"), d + 750);
         }
     },
-    { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    { rootMargin: "0px 0px -4% 0px", threshold: 0.04 },
   );
   revealables.forEach((el) => io.observe(el));
 };

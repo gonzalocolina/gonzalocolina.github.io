@@ -468,7 +468,10 @@ function run() {
     });
   };
   const onKey = (e) => {
-    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish(true);
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+      if (e.key === " ") e.preventDefault();
+      finish(true);
+    }
   };
   addEventListener("keydown", onKey);
   skip.addEventListener("click", () => finish(true));

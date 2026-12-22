@@ -105,7 +105,7 @@ if (typer && !reduced) {
   };
   // con intro, el texto empieza a cambiar cuando la portada ya está a la vista
   if (root.classList.contains("intro-on")) document.addEventListener("intro:done", () => setTimeout(tick, 2600), { once: true });
-  else setTimeout(tick, 4200);
+  else setTimeout(tick, 2800);
 }
 
 // ---------------------------------------------------------------- inclinación 3D y botones magnéticos
