@@ -91,6 +91,7 @@ export class Board {
     this.buildSquares();
     for (const [sq, p] of this.pieces) this.place(p.el, sq, true);
     if (keep) this.highlight(keep);
+    else this.syncDraggable();
     this.relabel?.();
   }
 
@@ -147,6 +148,7 @@ export class Board {
     }
     for (const [sq, code] of next) if (!cur.has(sq)) cur.set(sq, this.makePiece(code));
     for (const [sq, p] of cur) this.place(p.el, sq, instant || !slides.includes(sq));
+    this.syncDraggable();
     this.relabel?.();
   }
 
@@ -170,6 +172,13 @@ export class Board {
       if (kind) b.className = `badge badge--${kind}`;
       else b?.remove();
     }
+    this.syncDraggable();
+  }
+
+  syncDraggable() {
+    const { canDrag } = this.opts;
+    if (!canDrag) return;
+    for (const [sq, s] of this.squares) s.classList.toggle("is-draggable", !!canDrag(sq));
   }
 
   // Parpadeo breve de una casilla (p. ej. el rey en jaque cuando se intenta una jugada que no lo resuelve).

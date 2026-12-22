@@ -8,7 +8,7 @@ const root = document.documentElement;
 const BG = "#0c0a09";
 const ACCENT = "#ff7a2f";
 const K = 0.3;
-const HOLD = 2000;
+const HOLD = 480;
 
 const T = {
   es: {
@@ -415,8 +415,8 @@ function run() {
       counter = setInterval(count, 60);
       // quitar inert recalcula el estilo de toda la página (~570 elementos, 30-50 ms en un móvil de gama media):
       // se hace al final de la pausa, con la pantalla quieta, y no durante la disolución ni la entrada de la portada
-      timers.push(setTimeout(release, TOTAL - 200));
-      timers.push(setTimeout(finish, TOTAL + 150));
+      timers.push(setTimeout(release, TOTAL - 120));
+      timers.push(setTimeout(() => finish(false), TOTAL));
       const loop = (now) => {
         const dt = now - t0;
         if (!netDone) {
@@ -442,7 +442,7 @@ function run() {
     page.forEach((n) => (n.inert = false));
   };
   let leaving = false;
-  const finish = () => {
+  const finish = (instant = false) => {
     if (leaving) return;
     leaving = true;
     timers.forEach(clearTimeout);
@@ -452,6 +452,13 @@ function run() {
     removeEventListener("keydown", onKey);
     skip.remove();
     release();
+    if (instant) {
+      intro.remove();
+      root.classList.add("intro-skipped");
+      root.classList.remove("intro-on", "intro-built");
+      document.dispatchEvent(new Event("intro:done"));
+      return;
+    }
     // el primer fotograma de la salida (casillas enteras, piezas ocultas y la portada en marcha) se queda quieto:
     // su recálculo de estilo (~190 elementos) ya no congela casillas que se están encogiendo
     dissolve(intro, netC, netCtx, { x: bx + bw / 2, y: by + bh / 2 }, () => root.classList.remove("intro-on"), () => {
@@ -461,17 +468,18 @@ function run() {
     });
   };
   const onKey = (e) => {
-    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish();
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish(true);
   };
   addEventListener("keydown", onKey);
-  skip.addEventListener("click", finish);
-  intro.addEventListener("click", finish);
+  skip.addEventListener("click", () => finish(true));
+  intro.addEventListener("click", () => finish(true));
 }
 
 // Escribe el texto a la velocidad pedida (ms por letra), como mucho un cambio por fotograma.
 function type(node, text, speed) {
   const t0 = performance.now();
   const step = (now) => {
+    if (!node.isConnected) return;
     const i = Math.min(text.length, 1 + Math.floor((now - t0) / speed));
     node.textContent = text.slice(0, i);
     if (i < text.length) requestAnimationFrame(step);
@@ -499,9 +507,9 @@ function dissolve(intro, c, ctx, center, start, done) {
       const x = q * S;
       const y = r * S;
       const d = Math.hypot(x + S / 2 - center.x, (y + S / 2 - center.y) * 1.25) / maxD;
-      tiles.push({ x, y, delay: d * 620 + Math.random() * 140 });
+      tiles.push({ x, y, delay: d * 340 + Math.random() * 80 });
     }
-  const LIFE = 360;
+  const LIFE = 240;
   const glows = [];
   const paint = (t) => {
     ctx.clearRect(0, 0, W, H);

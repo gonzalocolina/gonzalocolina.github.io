@@ -191,7 +191,9 @@
 .board-wrap {
   position: relative;
 }
-.board-wrap .board {
+/* Solo las casillas con una pieza que el usuario puede arrastrar bloquean el scroll táctil;
+   el resto del tablero permite deslizar la página con normalidad en móvil. */
+.board button.sq.is-draggable {
   touch-action: none;
 }
 

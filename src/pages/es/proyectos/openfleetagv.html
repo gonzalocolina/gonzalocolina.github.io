@@ -34,6 +34,7 @@
         <li><a href="#arquitectura">Cómo funciona</a></li>
         <li><a href="#resultados">Resultados</a></li>
         <li><a href="#ia">La IA que no ganó</a></li>
+        <li><a href="#real">Prueba con imágenes reales</a></li>
         <li><a href="#fallos">Limitaciones</a></li>
       </ol>
     </nav>
@@ -105,10 +106,21 @@
         <p>En el simulador rápido los resultados eran muy buenos: los pedidos tardaban la mitad que con la regla clásica. En el almacén completo, en cambio, la ventaja desapareció, porque allí lo que más retrasa es esperar a que pase una persona o a que se libere un cruce, y eso no lo arregla un mejor reparto. Acabó en 46,1 entregas por hora frente a 47,1, una diferencia que entra dentro del ruido, y reentrenarlo en un entorno más realista no cambió nada. Me quedo con la lección: lo que funciona en un modelo simplificado hay que comprobarlo siempre en el sistema completo.</p>
       </section>
 
+      <section id="real">
+        <h2>Prueba con imágenes reales</h2>
+        <p>Entrenar y medir solo dentro del mismo simulador tiene trampa: el detector aprende cómo es <em>este</em> almacén sintético, no uno de verdad. Para medir la brecha entre simulación y realidad en lugar de simplemente avisar de que existe, probé el mismo modelo —sin reentrenarlo ni ajustarlo con una sola foto real (<em>zero-shot</em>)— sobre las <strong>5.097 imágenes de cinco almacenes reales</strong> del conjunto público <a href="https://github.com/tum-fml/loco">LOCO</a> (dominio público, CC0 1.0), en las dos clases compartidas: palés y carretillas.</p>
+        <p>En una primera versión del simulador el detector apenas generalizaba (<code>mAP@0.5</code> de 0,041 en objetos cercanos a ras de suelo). Al rehacer el renderizado para acercarlo a una nave real —suelos de hormigón con desgaste, iluminación de nave, respuesta de cámara, carretillas retráctiles, palés vacíos apilados, puntos de vista más variados y objetos distractores como transpaletas y protecciones amarillas—, el <code>mAP@0.5</code> a ras de suelo casi se duplicó: pasó a <strong>0,075</strong> (<strong>0,080</strong> recortando a 4:3). En palés cercanos supera el 0,10 de AP con cerca de un 40 % de precisión, y los falsos positivos de carretillas sobre el fondo cayeron un <strong>84 %</strong>, triplicando su precisión del 6 % al 18–21 %.</p>
+        <p>Aun así, la diferencia frente al 0,79–0,80 que consigue dentro del simulador sigue siendo muy grande. Hacer el entorno sintético más realista ayuda de forma medible, pero no sustituye a las imágenes reales: para llevar el detector a una nave física haría falta afinarlo con fotos etiquetadas de ese almacén.</p>
+        <figure class="figure">
+          {{img openfleetagv-real | Nueve fotografías reales de almacenes del conjunto LOCO evaluadas sin reentrenamiento: fila superior con aciertos en carretillas y palés, fila central con resultados mixtos y fila inferior con fallos típicos en pilas densas y pasillos largos | sizes=(min-width: 60rem) 44rem, 100vw | class=shot}}
+          <figcaption>Evaluación <em>zero-shot</em> sobre fotografías reales de almacenes (LOCO, CC0 1.0). Arriba: aciertos en carretillas y palés; centro: aciertos y fallos en la misma escena; abajo: casos difíciles en pilas densas y estanterías. Recuadros blancos finos: referencia real; recuadros de color: predicciones del modelo entrenado solo con simulación.</figcaption>
+        </figure>
+      </section>
+
       <section id="fallos">
         <h2>Limitaciones</h2>
         <ul>
-          <li><strong>Datos sintéticos.</strong> La visión y el mantenimiento aprenden de datos generados por el propio simulador. Para llevarlo a un almacén real harían falta imágenes y registros de averías reales.</li>
+          <li><strong>Datos sintéticos.</strong> La visión y el mantenimiento aprenden de datos generados por el propio simulador. Como muestra la prueba sobre LOCO, el detector de visión todavía sufre una brecha fuerte al salir a imágenes reales; para llevar el sistema a una nave física harían falta imágenes y registros de averías reales.</li>
           <li><strong>Seguridad simulada, no certificada.</strong> Las zonas de frenado imitan el comportamiento de un escáner de seguridad, pero no están certificadas, y en simulación un robot todavía puede pasar a unos 12 cm de una persona, más cerca de lo que se aceptaría en una nave real.</li>
           <li><strong>VDA 5050 incompleto.</strong> Cubre lo necesario para mover los robots, cargar, descargar y recargar batería, pero no las partes más avanzadas del estándar, como zonas o corredores.</li>
           <li><strong>ROS 2, en pruebas.</strong> Hay un puente experimental para conectarlo con ROS 2, el ecosistema habitual en robótica, aunque de momento solo se ha probado con un robot.</li>

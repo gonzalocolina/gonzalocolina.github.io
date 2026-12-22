@@ -119,6 +119,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   background: var(--bg);
+  overflow-x: clip;
 }
 body {
   margin: 0;
@@ -930,7 +931,7 @@ a.nav__cta.nav__cta--bar {
   height: 100%;
   /* el desvanecido hacia los bordes lo dibuja home.js (antes era un mask-image, recompuesto en cada fotograma) */
   opacity: 0;
-  animation: fade-in 2s 0.3s var(--ease) forwards;
+  animation: fade-in 1.2s 0.15s var(--ease) forwards;
 }
 .hero__glow {
   position: absolute;
@@ -981,7 +982,7 @@ a.nav__cta.nav__cta--bar {
   justify-content: space-between;
   gap: 1rem 2rem;
   margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
-  animation: rise 0.9s var(--ease-out) both;
+  animation: rise 0.55s var(--ease-out) both;
 }
 .hero__eyebrow {
   display: flex;
@@ -1046,8 +1047,8 @@ a.nav__cta.nav__cta--bar {
   opacity: 0;
   transform: translateY(0.45em) rotate(5deg) scale(0.92);
   /* solo transform y opacity (100 % compositor): animar filter: blur() en 21 letras hundía el móvil */
-  animation: ch-in 0.9s var(--ease-out) forwards;
-  animation-delay: calc(var(--i) * 40ms + 80ms);
+  animation: ch-in 0.55s var(--ease-out) forwards;
+  animation-delay: calc(var(--i) * 22ms + 40ms);
 }
 @media (max-width: 48rem) {
   .hero__title {
@@ -1126,16 +1127,16 @@ a.nav__cta.nav__cta--bar {
   font-weight: 500;
 }
 .hero__copy > * {
-  animation: rise 0.9s var(--ease-out) both;
+  animation: rise 0.55s var(--ease-out) both;
 }
 .hero__copy > .hero__role {
-  animation-delay: 0.7s;
+  animation-delay: 0.2s;
 }
 .hero__copy > .hero__lead {
-  animation-delay: 0.85s;
+  animation-delay: 0.3s;
 }
 .hero__copy > .actions {
-  animation-delay: 1s;
+  animation-delay: 0.4s;
 }
 /* Mientras dura la intro, la portada espera quieta. Solo se nombran los elementos que se animan: con
    ".intro-on .hero *", quitar la clase de <html> obligaba a recalcular el estilo de toda la página justo en el
@@ -1154,6 +1155,23 @@ a.nav__cta.nav__cta--bar {
 .intro-on .glance li {
   animation-play-state: paused !important;
 }
+/* Al saltar la intro, la portada aparece de golpe sin reproducir su cascada de entrada */
+.intro-skipped .hero__canvas,
+.intro-skipped .hero__top,
+.intro-skipped .ch,
+.intro-skipped .hero__role,
+.intro-skipped .hero__lead,
+.intro-skipped .actions,
+.intro-skipped .term,
+.intro-skipped .term__cmd--last,
+.intro-skipped .glance li {
+  animation: none !important;
+}
+.intro-skipped .hero__canvas,
+.intro-skipped .hero__title.is-split .ch {
+  opacity: 1;
+  transform: none;
+}
 
 /* tarjeta de resumen con aspecto de terminal */
 /* Sin backdrop-filter: la red de la portada se anima justo detrás, así que el desenfoque había que recalcularlo en
@@ -1168,7 +1186,7 @@ a.nav__cta.nav__cta--bar {
     0 0 80px -30px color-mix(in srgb, var(--accent) 50%, transparent);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.4s var(--ease-out);
-  animation: rise-card 1.1s 0.45s var(--ease-out) both;
+  animation: rise-card 0.65s 0.2s var(--ease-out) both;
 }
 .term::before {
   content: "";
@@ -1235,7 +1253,7 @@ a.nav__cta.nav__cta--bar {
 }
 .term__cmd--last {
   margin: 0.4rem 0 0;
-  animation: rise 0.4s 1.9s both;
+  animation: rise 0.3s 0.8s both;
 }
 .caret {
   display: inline-block;
@@ -1256,8 +1274,8 @@ a.nav__cta.nav__cta--bar {
   gap: 0 0.9rem;
   align-items: center;
   padding: 0.6rem 0;
-  animation: line-in 0.6s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 1.05s);
+  animation: line-in 0.4s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 0.4s);
 }
 .glance li + li {
   border-top: 1px dashed var(--line);
@@ -2810,11 +2828,9 @@ caption {
   content: "";
   position: absolute;
   z-index: -1;
-  top: -6rem;
-  right: -10rem;
-  width: 46rem;
+  inset: -6rem 0 auto 0;
   height: 30rem;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
+  background: radial-gradient(23rem 15rem at 88% 45%, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
   pointer-events: none;
 }
 .case-head h1 {
@@ -3021,6 +3037,7 @@ html.intro-on:not(.intro-built)::before {
 }
 .intro.is-leaving {
   background: transparent;
+  pointer-events: none;
 }
 /* lo que hay bajo las casillas se oculta sin fundido: el fundido creaba una capa por elemento justo en el primer
    fotograma de la salida, el más cargado, y las casillas lo tapan mientras se encogen */
@@ -3134,7 +3151,7 @@ html.intro-on:not(.intro-built)::before {
   color: #f5f2ec;
   font: 500 0.82rem/1 var(--font);
   cursor: pointer;
-  animation: fade-in 0.6s 0.4s both;
+  animation: fade-in 0.25s 0.1s both;
   transition: border-color 0.2s, color 0.2s;
 }
 .intro__skip:hover {
