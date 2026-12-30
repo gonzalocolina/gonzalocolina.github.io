@@ -104,8 +104,21 @@ if (typer && !reduced) {
     setTimeout(tick, delay);
   };
   // con intro, el texto empieza a cambiar cuando la portada ya está a la vista
-  if (root.classList.contains("intro-on")) document.addEventListener("intro:done", () => setTimeout(tick, 2600), { once: true });
-  else setTimeout(tick, 2800);
+  if (root.classList.contains("intro-on")) {
+    let typerStarted = false;
+    const startTyper = () => {
+      if (typerStarted) return;
+      typerStarted = true;
+      mo.disconnect();
+      setTimeout(tick, 2600);
+    };
+    document.addEventListener("intro:done", startTyper, { once: true });
+    // respaldo si el <head> quita intro-on por timeout
+    const mo = new MutationObserver(() => {
+      if (!root.classList.contains("intro-on") && !document.querySelector(".intro")) startTyper();
+    });
+    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  } else setTimeout(tick, 2800);
 }
 
 // ---------------------------------------------------------------- inclinación 3D y botones magnéticos
@@ -345,14 +358,16 @@ if (canvas && canvas.getContext) {
     });
   }
   // se pausa fuera de la vista o con la pestaña oculta
+  let inView = true;
+  const syncVisible = () => {
+    visible = inView && !document.hidden;
+    if (visible && !reduced) start();
+  };
   new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting && !document.hidden;
-    if (visible && !reduced) start();
+    inView = e.isIntersecting;
+    syncVisible();
   }).observe(hero);
-  document.addEventListener("visibilitychange", () => {
-    visible = !document.hidden;
-    if (visible && !reduced) start();
-  });
+  document.addEventListener("visibilitychange", syncVisible);
   // el tema cambia los colores
   new MutationObserver(() => {
     if (!ctx) return;

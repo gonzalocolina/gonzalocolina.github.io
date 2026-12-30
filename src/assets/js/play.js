@@ -409,6 +409,8 @@ function tryMove(from, to) {
   if (!legal.length) return false;
   const dest = legal[0].to;
   if (legal.some((m) => m.promotion)) {
+    const pieceEl = board.pieces.get(from)?.el;
+    if (pieceEl) board.place(pieceEl, dest, true);
     askPromotion().then((piece) => {
       if (piece) commit({ from, to: dest, promotion: piece });
       else render();
@@ -625,13 +627,15 @@ resultEl.addEventListener("click", (e) => {
 // ------------------------------------------------------------ arranque
 
 const saved = store.load();
-if (saved?.pgn) {
-  try {
-    game.loadPgn(saved.pgn);
-    userColor = saved.userColor === "b" ? "b" : "w";
-    level = LEVELS[saved.level] ? saved.level : 3;
-  } catch {
-    game.reset();
+if (saved) {
+  userColor = saved.userColor === "b" ? "b" : "w";
+  level = LEVELS[saved.level] ? saved.level : 3;
+  if (saved.pgn) {
+    try {
+      game.loadPgn(saved.pgn);
+    } catch {
+      game.reset();
+    }
   }
 }
 form.elements.level.value = String(level);
