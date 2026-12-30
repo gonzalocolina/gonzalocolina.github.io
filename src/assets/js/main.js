@@ -157,26 +157,35 @@ if (root.classList.contains("intro-on")) {
   mo.observe(root, { attributes: true, attributeFilter: ["class"] });
 } else startReveal();
 
-// Vídeos: solo se reproducen mientras están a la vista (y nunca solos con movimiento reducido o ahorro de datos).
-// Esperan a `load` para no competir por el ancho de banda con CSS, fuentes y póster en conexiones lentas.
+// Vídeos: arrancan solos al entrar en pantalla, se pausan al salir de la vista y respetan si el usuario los pausa.
 const videos = document.querySelectorAll("video[data-autoplay]");
 if (videos.length && "IntersectionObserver" in window) {
-  const saveData = navigator.connection?.saveData;
-  const noAuto = reduced || saveData;
+  const state = new WeakMap();
   const vio = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const v = e.target;
-      if (e.isIntersecting && !noAuto) v.play().catch(() => {});
-      else v.pause();
+      const s = state.get(v);
+      if (e.isIntersecting) {
+        if (!s.userPaused) v.play().catch(() => {});
+      } else if (!v.paused) {
+        s.autoPaused = true;
+        v.pause();
+      }
     }
   });
-  const startVideos = () =>
-    videos.forEach((v) => {
-      if (noAuto) v.controls = true;
-      vio.observe(v);
+  videos.forEach((v) => {
+    const s = { userPaused: false, autoPaused: false };
+    state.set(v, s);
+    v.addEventListener("pause", () => {
+      if (s.autoPaused) s.autoPaused = false;
+      else s.userPaused = true;
     });
-  if (document.readyState === "complete") startVideos();
-  else addEventListener("load", startVideos, { once: true });
+    v.addEventListener("play", () => {
+      s.userPaused = false;
+      s.autoPaused = false;
+    });
+    vio.observe(v);
+  });
 }
 
 // Animaciones que no terminan nunca (la tira de tecnologías, la aurora de contacto): se detienen fuera de la vista

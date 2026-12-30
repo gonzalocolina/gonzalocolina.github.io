@@ -359,7 +359,7 @@ async function build() {
       state.preloads.push({ href: posterUrl, as: "image", fetchpriority: "high" });
       state.hasHighPriority = true;
     }
-    return `<figure class="media media--video"><video muted playsinline loop preload="none" data-autoplay${poster}${sizeAttr} aria-label="${esc(caption || "")}">${
+    return `<figure class="media media--video"><video autoplay muted playsinline loop controls preload="metadata" data-autoplay${poster}${sizeAttr} aria-label="${esc(caption || "")}">${
       webm ? `<source src="/assets/video/${name}.webm" type="video/webm">` : ""
     }<source src="/assets/video/${name}.mp4" type="video/mp4"></video>${
       caption ? `<figcaption>${caption}</figcaption>` : ""
