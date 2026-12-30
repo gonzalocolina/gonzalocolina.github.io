@@ -128,7 +128,7 @@ let selected = null;
 let thinking = false;
 let ready = false;
 let worker = null;
-let pendingEngineMove = false;
+let loadError = false;
 let viewPly = null; // null = posición actual; un número = revisando la partida en esa media jugada
 let resultHidden = false; // el usuario ha cerrado el aviso de final para ver el tablero
 
@@ -333,6 +333,7 @@ function updateStatus() {
   if (viewPly !== null) return setStatus(T.reviewing(viewPly, game.history().length));
   const over = gameOverText();
   if (over) return setStatus(over);
+  if (loadError) return setStatus(T.loadError);
   if (!ready) return setStatus(T.loading);
   if (thinking) return setStatus(T.thinking);
   setStatus(game.isCheck() ? `${T.check} ${T.yourTurn}` : T.yourTurn);
@@ -448,25 +449,40 @@ function afterMove() {
 
 // ------------------------------------------------------------ motor
 
-function startWorker() {
-  worker?.terminate();
+function onLoadError() {
   ready = false;
   thinking = false;
+  loadError = true;
+  root.classList.remove("is-ready");
+  root.classList.add("is-error");
   updateStatus();
-  worker = new Worker(root.dataset.worker);
+  render();
+}
+
+function startWorker() {
+  if (worker) {
+    worker.onmessage = worker.onerror = null;
+    worker.terminate();
+  }
+  ready = false;
+  thinking = false;
+  loadError = false;
+  root.classList.remove("is-ready", "is-error");
+  updateStatus();
+  try {
+    worker = new Worker(root.dataset.worker);
+  } catch {
+    worker = null;
+    onLoadError();
+    return;
+  }
   worker.onmessage = (e) => onEngine(String(e.data));
-  worker.onerror = () => {
-    setStatus(T.loadError);
-    root.classList.add("is-error");
-  };
+  worker.onerror = onLoadError;
   for (const cmd of ["uci", "setoption name Hash value 16", "setoption name UseExtras value false", "isready"]) worker.postMessage(cmd);
 }
 
 function engineMove() {
-  if (!ready) {
-    pendingEngineMove = true;
-    return;
-  }
+  if (!ready) return;
   thinking = true;
   updateStatus();
   render();
@@ -477,19 +493,17 @@ function engineMove() {
 
 function onEngine(line) {
   if (line.startsWith("__error")) {
-    setStatus(T.loadError);
-    root.classList.add("is-error");
+    onLoadError();
     return;
   }
   if (line === "readyok") {
     ready = true;
+    loadError = false;
+    root.classList.remove("is-error");
     root.classList.add("is-ready");
     updateStatus();
     render();
-    if (pendingEngineMove || (!game.isGameOver() && game.turn() !== userColor)) {
-      pendingEngineMove = false;
-      engineMove();
-    }
+    if (!game.isGameOver() && game.turn() !== userColor) engineMove();
     return;
   }
   if (line.startsWith("info ") && line.includes(" pv ")) return showInfo(line);
@@ -545,7 +559,7 @@ function showInfo(line) {
 // ------------------------------------------------------------ controles
 
 function newGame(color) {
-  if (thinking) startWorker();
+  if (thinking || loadError) startWorker();
   game.reset();
   selected = null;
   viewPly = null;
@@ -581,7 +595,7 @@ btnUndo.addEventListener("click", () => {
   resultHidden = false;
   render();
   store.save();
-  updateStatus();
+  afterMove();
 });
 btnFlip.addEventListener("click", () => {
   board.flip();
