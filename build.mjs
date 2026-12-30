@@ -523,7 +523,7 @@ async function build() {
     `- [CV / Résumé (ES)](${site.url}/cv/): Full curriculum vitae in Spanish ([PDF](${site.url}/cv/gonzalo-colina.pdf)).`,
     `- [CV / Résumé (EN)](${site.url}/en/cv/): Full curriculum vitae in English ([PDF](${site.url}/en/cv/gonzalo-colina.pdf)).`,
     `- [Structured CV (JSON Resume)](${site.url}/cv.json): Machine-readable résumé in JSON Resume format.`,
-    `- [Play against Optiline (EN)](${site.url}/en/play/): Play chess in the browser against Optiline (~3100 Elo, WebAssembly) ([ES](${site.url}/jugar/)).`,
+    `- [Play against Optiline (EN)](${site.url}/en/play/): Play chess in the browser against Optiline (~3210 Elo, WebAssembly) ([ES](${site.url}/jugar/)).`,
     ``,
     `## Projects`,
     ``,

@@ -2,7 +2,7 @@
 {
   "id": "optiline",
   "title": "Optiline: a neural-network chess engine",
-  "description": "Chess engine written from scratch in C++20 with alpha-beta search and an NNUE neural network: ~3100 Elo vs Stockfish 18 and a WebAssembly build.",
+  "description": "Chess engine written from scratch in C++20 with alpha-beta search and an NNUE neural network: ~3210 Elo vs Stockfish 18 and a WebAssembly build.",
   "bodyClass": "case"
 }
 ---
@@ -11,17 +11,17 @@
     <a class="crumb" href="@home#projects">← Projects</a>
     <span class="eyebrow">Chess engine · C++20 · NNUE · WebAssembly</span>
     <h1>Optiline</h1>
-    <p class="lead">A chess engine I wrote from scratch in C++ to play strong chess on an ordinary laptop. It pairs the search of modern engines with a small <strong>neural network</strong> that judges each position, and plays at around <strong>3100 Elo</strong> against Stockfish 18 at 100 ms per move. You can play against it right here, in the browser.</p>
+    <p class="lead">A chess engine I wrote from scratch in C++ to play strong chess on an ordinary laptop. It pairs the search of modern engines with a small <strong>neural network</strong> that judges each position, and plays at around <strong>3210 Elo</strong> against Stockfish 18 at 100 ms per move. You can play against it right here, in the browser.</p>
     <dl class="facts">
       <div><dt>My role</dt><dd>Personal project: engine, network training, testing and browser version</dd></div>
       <div><dt>Tech</dt><dd>C++20, WebAssembly, Python, NumPy, bullet, fastchess</dd></div>
-      <div><dt>Status</dt><dd>v0.12.0 released (Linux and Windows); v0.13 in development</dd></div>
+      <div><dt>Status</dt><dd>v0.14.0 released (Linux, Windows and WebAssembly)</dd></div>
       <div><dt>Licence</dt><dd>GPL-3.0</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--accent" href="@play">Play against Optiline</a>
       <a class="btn" href="https://github.com/gonzalocolina/Optiline">Code on GitHub</a>
-      <a class="btn btn--ghost" href="https://github.com/gonzalocolina/Optiline/releases/tag/v0.12.0">Release v0.12.0</a>
+      <a class="btn btn--ghost" href="https://github.com/gonzalocolina/Optiline/releases/tag/v0.14.0">Release v0.14.0</a>
     </div>
   </header>
 
@@ -29,7 +29,7 @@
     <figure class="media-panel chart">
       <span class="eyebrow">Against Stockfish 18 · 200 games per level · 100 ms per move</span>
       {{> chart-ladder-en}}
-      <figcaption>Optiline’s lead or deficit, in Elo, against Stockfish 18 limited to different levels, with its margin of error. Against unlimited Stockfish it still clearly loses: 1 win, 25 draws and 74 losses in 100 games.</figcaption>
+      <figcaption>Optiline v0.14.0’s lead or deficit, in Elo, against Stockfish 18 limited to different levels, with its margin of error. Against unlimited Stockfish it still clearly loses: 6 wins, 31 draws and 63 losses in 100 games.</figcaption>
     </figure>
   </div>
 
@@ -39,7 +39,7 @@
       <ol>
         <li><a href="#origin">What it is and why I built it</a></li>
         <li><a href="#engine">How the engine works</a></li>
-        <li><a href="#training">From 2400 to 3100 Elo</a></li>
+        <li><a href="#training">From 2400 to 3210 Elo</a></li>
         <li><a href="#results">What the numbers show</a></li>
         <li><a href="#browser">In the browser</a></li>
         <li><a href="#lessons">Stumbles and lessons</a></li>
@@ -62,7 +62,7 @@
       </section>
 
       <section id="training">
-        <h2>From 2400 to 3100 Elo</h2>
+        <h2>From 2400 to 3210 Elo</h2>
         <p>The first stable version used a much smaller network, trained on games the engine played against itself. It reached about <strong>2400 Elo</strong> and stalled there.</p>
         <p>I tried more complex networks and, although they looked better during training, they lost in real games: they were so slow that the engine could only look at half as many moves.</p>
         <p>The jump of about 700 Elo came from changing two things at once: a wider but very simple and fast network, and far more training data, around 8 billion positions taken from Stockfish’s public games. Against the previous version it won <strong>293 games, drew 1 and lost none</strong>. I checked the games that were called early by hand to confirm they really were won.</p>
@@ -70,9 +70,9 @@
 
       <section id="results">
         <h2>What the numbers show</h2>
-        <p>The chart above sums up the games against Stockfish 18 limited to different levels, at 100 ms per move and with balanced openings. Optiline clearly beats the 2600 and 2900 levels and is almost level with the highest setting Stockfish allows (3190). That gives a strength of roughly <strong>3100 Elo</strong>.</p>
-        <p>That said, it isn’t a FIDE rating and can’t be compared with a human player’s: it is a fixed scale for checking whether the engine improves from one version to the next. Against unlimited Stockfish it is still far behind, though it now gets draws and the odd win, where the previous network lost almost everything.</p>
-        <p>For version 0.13, since the new network changed how the engine plays, I re-tuned dozens of search parameters automatically over thousands of games, adding about 7 Elo.</p>
+        <p>The chart above sums up version 0.14.0’s games against Stockfish 18 at different levels, at 100 ms per move and with balanced openings. Optiline clearly beats the 2900 level and also surpasses the highest capped setting Stockfish allows (3190). That gives a strength of roughly <strong>3210 Elo</strong> (+110 Elo over v0.12.0).</p>
+        <p>That said, it isn’t a FIDE rating and can’t be compared with a human player’s: it is a fixed scale for checking whether the engine improves from one version to the next. Against unlimited Stockfish it is still far behind, though it now gets 6 wins and 31 draws in 100 games.</p>
+        <p>The jump in version 0.14.0 came from a wider, faster 8-bit quantised NNUE architecture with vectorised kernels for desktop and WebAssembly, alongside search improvements validated over thousands of games.</p>
       </section>
 
       <section id="browser">
@@ -96,7 +96,7 @@
         <ul>
           <li>Publish the web version alongside each new engine release.</li>
           <li>Measure the web version’s strength in real games instead of only estimating it.</li>
-          <li>Finish the search and training improvements for version 0.13.</li>
+          <li>Keep improving the NNUE architecture and search for future releases.</li>
         </ul>
       </section>
     </div>

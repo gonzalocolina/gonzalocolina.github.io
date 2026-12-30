@@ -2,7 +2,7 @@
 {
   "id": "optiline",
   "title": "Optiline: motor de ajedrez con red neuronal",
-  "description": "Motor de ajedrez en C++20 con búsqueda alfa-beta y red neuronal NNUE: ~3100 Elo frente a Stockfish 18, 110+ experimentos y versión WebAssembly.",
+  "description": "Motor de ajedrez en C++20 con búsqueda alfa-beta y red neuronal NNUE: ~3210 Elo frente a Stockfish 18, 110+ experimentos y versión WebAssembly.",
   "bodyClass": "case"
 }
 ---
@@ -11,17 +11,17 @@
     <a class="crumb" href="@home#proyectos">← Proyectos</a>
     <span class="eyebrow">Motor de ajedrez · C++20 · NNUE · WebAssembly</span>
     <h1>Optiline</h1>
-    <p class="lead">Un motor de ajedrez que escribí desde cero en C++ para que jugara fuerte en un portátil normal. Combina la búsqueda de los motores modernos con una pequeña <strong>red neuronal</strong> que valora cada posición, y juega a unos <strong>3100 Elo</strong> frente a Stockfish 18 con 100 ms por jugada. Se puede jugar contra él aquí mismo, en el navegador.</p>
+    <p class="lead">Un motor de ajedrez que escribí desde cero en C++ para que jugara fuerte en un portátil normal. Combina la búsqueda de los motores modernos con una pequeña <strong>red neuronal</strong> que valora cada posición, y juega a unos <strong>3210 Elo</strong> frente a Stockfish 18 con 100 ms por jugada. Se puede jugar contra él aquí mismo, en el navegador.</p>
     <dl class="facts">
       <div><dt>Mi papel</dt><dd>Proyecto personal: motor, entrenamiento de la red, pruebas y versión web</dd></div>
       <div><dt>Tecnologías</dt><dd>C++20, WebAssembly, Python, NumPy, bullet, fastchess</dd></div>
-      <div><dt>Estado</dt><dd>v0.12.0 publicada (Linux y Windows); v0.13 en desarrollo</dd></div>
+      <div><dt>Estado</dt><dd>v0.14.0 publicada (Linux, Windows y WebAssembly)</dd></div>
       <div><dt>Licencia</dt><dd>GPL-3.0</dd></div>
     </dl>
     <div class="actions">
       <a class="btn btn--accent" href="@play">Jugar contra Optiline</a>
       <a class="btn" href="https://github.com/gonzalocolina/Optiline">Código en GitHub</a>
-      <a class="btn btn--ghost" href="https://github.com/gonzalocolina/Optiline/releases/tag/v0.12.0">Release v0.12.0</a>
+      <a class="btn btn--ghost" href="https://github.com/gonzalocolina/Optiline/releases/tag/v0.14.0">Release v0.14.0</a>
     </div>
   </header>
 
@@ -29,7 +29,7 @@
     <figure class="media-panel chart">
       <span class="eyebrow">Contra Stockfish 18 · 200 partidas por nivel · 100 ms por jugada</span>
       {{> chart-ladder-es}}
-      <figcaption>Ventaja o desventaja de Optiline, en Elo, frente a Stockfish 18 limitado a distintos niveles, con su margen de error. Contra Stockfish sin límites todavía pierde con claridad: 1 victoria, 25 tablas y 74 derrotas en 100 partidas.</figcaption>
+      <figcaption>Ventaja o desventaja de Optiline v0.14.0, en Elo, frente a Stockfish 18 limitado a distintos niveles, con su margen de error. Contra Stockfish sin límites todavía pierde con claridad: 6 victorias, 31 tablas y 63 derrotas en 100 partidas.</figcaption>
     </figure>
   </div>
 
@@ -39,7 +39,7 @@
       <ol>
         <li><a href="#origen">Qué es y por qué lo hice</a></li>
         <li><a href="#motor">Cómo funciona el motor</a></li>
-        <li><a href="#entrenamiento">De 2400 a 3100 Elo</a></li>
+        <li><a href="#entrenamiento">De 2400 a 3210 Elo</a></li>
         <li><a href="#resultados">Qué dicen los números</a></li>
         <li><a href="#navegador">En el navegador</a></li>
         <li><a href="#aprendizajes">Tropiezos y aprendizajes</a></li>
@@ -62,7 +62,7 @@
       </section>
 
       <section id="entrenamiento">
-        <h2>De 2400 a 3100 Elo</h2>
+        <h2>De 2400 a 3210 Elo</h2>
         <p>La primera versión estable usaba una red mucho más pequeña, entrenada con partidas que jugaba el propio motor. Llegó a unos <strong>2400 Elo</strong> y ahí se estancó.</p>
         <p>Probé redes más complejas y, aunque en el entrenamiento parecían mejores, en partidas reales perdían: eran tan lentas que el motor solo alcanzaba a mirar la mitad de jugadas.</p>
         <p>El salto de unos 700 Elo llegó al cambiar dos cosas a la vez: una red más ancha pero muy sencilla y rápida, y muchísimos más datos para entrenarla, unos 8000 millones de posiciones sacadas de las partidas públicas de Stockfish. Frente a la versión anterior ganó <strong>293 partidas, empató 1 y no perdió ninguna</strong>. Revisé a mano las que se dieron por terminadas antes de tiempo para confirmar que de verdad estaban ganadas.</p>
@@ -70,9 +70,9 @@
 
       <section id="resultados">
         <h2>Qué dicen los números</h2>
-        <p>El gráfico de arriba resume las partidas contra Stockfish 18 limitado a distintos niveles, con 100 ms por jugada y aperturas equilibradas. Optiline gana con claridad a los niveles 2600 y 2900 y queda casi empatado con el nivel más alto que permite Stockfish (3190). De ahí sale una fuerza aproximada de <strong>3100 Elo</strong>.</p>
-        <p>Eso sí, no es un Elo FIDE ni se puede comparar con el de un jugador humano: es una regla fija para comprobar si el motor mejora de una versión a otra. Contra Stockfish sin límites sigue estando lejos, aunque ya le saca tablas y alguna victoria, cuando la red anterior lo perdía prácticamente todo.</p>
-        <p>Para la versión 0.13, como la red nueva cambió la forma de jugar del motor, volví a ajustar automáticamente decenas de parámetros de la búsqueda a base de miles de partidas, sumando unos 7 Elo más.</p>
+        <p>El gráfico de arriba resume las partidas de la versión 0.14.0 contra Stockfish 18 a distintos niveles, con 100 ms por jugada y aperturas equilibradas. Optiline gana con claridad al nivel 2900 y supera también el nivel máximo limitado que permite Stockfish (3190). De ahí sale una fuerza aproximada de <strong>3210 Elo</strong> (+110 Elo frente a la v0.12.0).</p>
+        <p>Eso sí, no es un Elo FIDE ni se puede comparar con el de un jugador humano: es una regla fija para comprobar si el motor mejora de una versión a otra. Contra Stockfish sin límites sigue estando lejos, aunque ya le saca 6 victorias y 31 tablas en 100 partidas.</p>
+        <p>Esa subida en la versión 0.14.0 vino de una nueva arquitectura NNUE cuantizada en 8 bits más ancha y rápida, con kernels vectoriales para escritorio y WebAssembly, junto con ajustes de la búsqueda validados en miles de partidas.</p>
       </section>
 
       <section id="navegador">
@@ -96,7 +96,7 @@
         <ul>
           <li>Publicar la versión web junto con cada nueva versión del motor.</li>
           <li>Medir la fuerza de la versión web con partidas reales, no solo estimarla.</li>
-          <li>Cerrar las mejoras de búsqueda y entrenamiento de la versión 0.13.</li>
+          <li>Seguir mejorando la arquitectura NNUE y la búsqueda para futuras versiones.</li>
         </ul>
       </section>
     </div>

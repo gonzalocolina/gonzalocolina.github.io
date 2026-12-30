@@ -2,7 +2,7 @@
 {
   "id": "play",
   "title": "Play against Optiline",
-  "description": "Play chess against Optiline, a ~3100 Elo neural-network engine, right in your browser. WebAssembly, no server, with its live analysis.",
+  "description": "Play chess against Optiline, a ~3210 Elo neural-network engine, right in your browser. WebAssembly, no server, with its live analysis.",
   "scripts": ["/assets/js/play.js"],
   "styles": ["/assets/css/play.css"]
 }
@@ -103,12 +103,12 @@
   <section class="play-notes prose" id="how-it-works" aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <h3>Everything happens on your device</h3>
-    <p>The first time, the page downloads about 1.9 MB: the engine compiled to WebAssembly plus its neural network. After that they stay in the browser cache and are not downloaded again. The engine thinks in the background so the board keeps responding while it calculates. The game is saved in your browser: if you close the tab, it picks up where you left off.</p>
+    <p>The first time, the page downloads about 1.7 MB: the engine compiled to WebAssembly plus its neural network. After that they stay in the browser cache and are not downloaded again. The engine thinks in the background so the board keeps responding while it calculates. The game is saved in your browser: if you close the tab, it picks up where you left off.</p>
     <h3>It is the same engine as the desktop version</h3>
     <p>Same search code and same neural network: given the same position, it calculates exactly the same thing. The only thing that changes is speed. A browser cannot use the processor as fully as an installed program, so here it searches about 1.6 times fewer positions per second.</p>
     <p>To find out how much strength that costs, I played the desktop engine against itself with a similar handicap: one side with 100 ms per move, the other with 64 ms. Over 1,600 games, the side with less time lost about 40 Elo.</p>
     <h3>How strong it is</h3>
-    <p>The ~3100 Elo comes from games of the desktop engine, at 100 ms per move, against Stockfish 18 capped at different levels. It is a position on that scale, not an official rating. Here, levels 3 and 4 give it 0.5 s and 2 s per move, quite a lot more time than in that measurement.</p>
+    <p>The ~3210 Elo comes from games of the desktop engine, at 100 ms per move, against Stockfish 18 capped at different levels. It is a position on that scale, not an official rating. Here, levels 3 and 4 give it 0.5 s and 2 s per move, quite a lot more time than in that measurement.</p>
     <p>Levels 1 and 2 do not limit time but how many positions it may search per move: 60 and 2,000, which on an ordinary computer comes to about 0.0002 s and 0.002 s. That is why they play the same on a phone as on a fast computer. I have not measured them against any opponent, so I do not give them an Elo.</p>
     <h3>Open source</h3>
     <p>Optiline is free software under the GPL-3.0 licence and its <a href="https://github.com/gonzalocolina/Optiline">code is on GitHub</a>. The script that builds this browser version lives in this site’s repository, and the full measurements are in the <a href="@optiline#browser">case study</a>.</p>

@@ -2,7 +2,7 @@
 {
   "id": "play",
   "title": "Juega contra Optiline",
-  "description": "Juega al ajedrez contra Optiline, un motor con red neuronal de ~3100 Elo, directamente en el navegador. WebAssembly, sin servidor y con su análisis en directo.",
+  "description": "Juega al ajedrez contra Optiline, un motor con red neuronal de ~3210 Elo, directamente en el navegador. WebAssembly, sin servidor y con su análisis en directo.",
   "scripts": ["/assets/js/play.js"],
   "styles": ["/assets/css/play.css"]
 }
@@ -103,12 +103,12 @@
   <section class="play-notes prose" id="como-funciona" aria-labelledby="como-h">
     <h2 id="como-h">Cómo funciona</h2>
     <h3>Todo pasa en tu dispositivo</h3>
-    <p>La primera vez, la página descarga unos 1,9 MB: el motor compilado a WebAssembly y su red neuronal. Después quedan guardados en la caché del navegador y no se vuelven a descargar. El motor piensa en segundo plano para que el tablero siga respondiendo mientras calcula. La partida se guarda en tu navegador: si cierras la pestaña, al volver sigue donde la dejaste.</p>
+    <p>La primera vez, la página descarga unos 1,7 MB: el motor compilado a WebAssembly y su red neuronal. Después quedan guardados en la caché del navegador y no se vuelven a descargar. El motor piensa en segundo plano para que el tablero siga respondiendo mientras calcula. La partida se guarda en tu navegador: si cierras la pestaña, al volver sigue donde la dejaste.</p>
     <h3>Es el mismo motor que la versión de escritorio</h3>
     <p>Mismo código de búsqueda y misma red neuronal: ante la misma posición calcula exactamente lo mismo. Lo único que cambia es la velocidad. El navegador no deja aprovechar el procesador tan a fondo como un programa instalado, así que aquí analiza unas 1,6 veces menos posiciones por segundo.</p>
     <p>Para saber cuánta fuerza le quita eso, enfrenté el motor de escritorio contra sí mismo con una desventaja parecida: uno con 100 ms por jugada y el otro con 64 ms. En 1600 partidas, el que tenía menos tiempo perdió unos 40 Elo.</p>
     <h3>Cómo de fuerte es</h3>
-    <p>Los ~3100 Elo salen de partidas del motor de escritorio, con 100 ms por jugada, contra Stockfish 18 limitado a distintos niveles. Es su posición en esa escala, no un rating oficial. Aquí, los niveles 3 y 4 le dan 0,5 s y 2 s por jugada, bastante más tiempo que en esa medición.</p>
+    <p>Los ~3210 Elo salen de partidas del motor de escritorio, con 100 ms por jugada, contra Stockfish 18 limitado a distintos niveles. Es su posición en esa escala, no un rating oficial. Aquí, los niveles 3 y 4 le dan 0,5 s y 2 s por jugada, bastante más tiempo que en esa medición.</p>
     <p>Los niveles 1 y 2 no limitan el tiempo, sino cuántas posiciones puede analizar por jugada: 60 y 2000, que en un ordenador normal equivalen a unos 0,0002 s y 0,002 s. Por eso juegan igual en un móvil que en un ordenador rápido. No los he medido contra ningún rival, así que no les pongo un Elo.</p>
     <h3>Código abierto</h3>
     <p>Optiline es software libre con licencia GPL-3.0 y su <a href="https://github.com/gonzalocolina/Optiline">código está en GitHub</a>. El script que genera esta versión para navegador está en el repositorio de esta web, y las mediciones completas, en el <a href="@optiline#navegador">caso de estudio</a>.</p>

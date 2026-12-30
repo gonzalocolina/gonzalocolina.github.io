@@ -2,7 +2,7 @@
 """Genera los gráficos SVG de la web (src/partials/chart-*.html) a partir de datos medidos.
 
 Datos:
-  - Optiline: experiments/20261114_simple1024_test80_elo/report.md (200 partidas por escalón, 100 ms/jugada).
+  - Optiline: experiments/20261222_v0140_release_elo/report.md (v0.14.0, 200 partidas en 2900/3190 y 100 sin límite, 100 ms/jugada).
   - RoadSignAI: docs/results.md (test oficial GTSDB, GTX 1650 Laptop, FPS en PyTorch FP32).
 
 Uso: python3 tools/charts.py
@@ -12,10 +12,9 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "src" / "partials"
 
 LADDER = [  # (etiqueta es, etiqueta en, elo, error, partidas)
-    ("SF18 · 2600", "SF18 · 2600", 603.9, 155.7, "192-4-4"),
-    ("SF18 · 2900", "SF18 · 2900", 125.0, 42.9, "109-51-40"),
-    ("SF18 · 3190 (máx.)", "SF18 · 3190 (max)", -40.1, 37.3, "52-73-75"),
-    ("SF18 sin límite", "SF18 unlimited", -322.7, 64.4, "1-25-74"),
+    ("SF18 · 2900", "SF18 · 2900", 227.6, 43.8, "140-35-25"),
+    ("SF18 · 3190 (máx.)", "SF18 · 3190 (max)", 68.6, 34.4, "86-67-47"),
+    ("SF18 sin límite", "SF18 unlimited", -225.0, 63.6, "6-31-63"),
 ]
 
 DETECTORS = [  # (nombre, fps, mAP50, mejor)
@@ -33,7 +32,7 @@ def num(v, lang, digits=0):
 
 def ladder(lang):
     W, left, right = 480, 132, 470
-    lo, hi = -450, 1000
+    lo, hi = -350, 450
     x = lambda v: left + (v - lo) / (hi - lo) * (right - left)
     row_h, top = 40, 18
     out = [
@@ -43,10 +42,10 @@ def ladder(lang):
         + "</title>",
         '<g class="grid">',
     ]
-    for v in (-400, 0, 400, 800):
+    for v in (-200, 0, 200, 400):
         out.append(f'<line x1="{x(v):.1f}" x2="{x(v):.1f}" y1="{top - 8}" y2="{top + row_h * len(LADDER) - 6}"' + (' style="stroke:var(--line-strong)"' if v == 0 else "") + "/>")
     out.append("</g><g class=\"axis\">")
-    for v in (-400, 0, 400, 800):
+    for v in (-200, 0, 200, 400):
         label = ("+" if v > 0 else "−" if v < 0 else "") + num(abs(v), lang)
         out.append(f'<text x="{x(v):.1f}" y="{top + row_h * len(LADDER) + 10}" text-anchor="middle">{label}</text>')
     out.append(

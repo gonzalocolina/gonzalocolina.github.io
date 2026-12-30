@@ -120,9 +120,9 @@
     },
     {
       "name": "Optiline",
-      "description": "Chess engine written from scratch in C++20 combining alpha-beta search with a quantised NNUE neural network (~3100 Elo against Stockfish 18), also compiled to WebAssembly.",
+      "description": "Chess engine written from scratch in C++20 combining alpha-beta search with a quantised NNUE neural network (~3210 Elo against Stockfish 18), also compiled to WebAssembly.",
       "highlights": [
-        "Evaluates ~1M positions/second on a single thread; ~3100 Elo measured against Stockfish 18.",
+        "Evaluates ~1M positions/second on a single thread; ~3210 Elo measured against Stockfish 18.",
         "Full training and evaluation pipeline with 110+ documented experiments."
       ],
       "keywords": ["C++20", "WebAssembly", "Python", "CUDA", "NNUE"],
